@@ -11,6 +11,7 @@ describe('TodosService', () => {
     create: ReturnType<typeof vi.fn>;
     save: ReturnType<typeof vi.fn>;
     find: ReturnType<typeof vi.fn>;
+    findAndCount: ReturnType<typeof vi.fn>;
     findOneBy: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
   };
@@ -26,6 +27,7 @@ describe('TodosService', () => {
       create: vi.fn((v) => v),
       save: vi.fn((v) => Promise.resolve(v)),
       find: vi.fn(),
+      findAndCount: vi.fn(),
       findOneBy: vi.fn(),
       delete: vi.fn(),
     };
@@ -92,6 +94,65 @@ describe('TodosService', () => {
     expect(result[0].completedDates).toEqual([]);
     expect(result[1].completedDates).toEqual(['2026-11-23']);
     expect(completions.find).toHaveBeenCalledTimes(1);
+  });
+
+  describe('findPage', () => {
+    beforeEach(() => {
+      repo.findAndCount.mockResolvedValue([[{ id: '1', repeatDays: [] }], 12]);
+    });
+
+    it('skips earlier pages and reports totals', async () => {
+      const result = await service.findPage(USER, {
+        page: 3,
+        limit: 5,
+      });
+      expect(repo.findAndCount).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId: USER },
+          skip: 10,
+          take: 5,
+        }),
+      );
+      expect(result).toMatchObject({
+        total: 12,
+        page: 3,
+        limit: 5,
+        pageCount: 3,
+      });
+      expect(result.items).toHaveLength(1);
+    });
+
+    it('searches title or description, always scoped to the user', async () => {
+      await service.findPage(USER, {
+        search: 'milk',
+        page: 1,
+        limit: 5,
+      });
+      const { where } = repo.findAndCount.mock.calls[0][0];
+      expect(where).toHaveLength(2);
+      expect(where.every((w: { userId: string }) => w.userId === USER)).toBe(
+        true,
+      );
+    });
+
+    it('matches % and _ literally', async () => {
+      await service.findPage(USER, {
+        search: '50%_',
+        page: 1,
+        limit: 5,
+      });
+      const [byTitle] = repo.findAndCount.mock.calls[0][0].where;
+      expect(byTitle.title.value).toBe('%50\\%\\_%');
+    });
+
+    it('reports one page when there are no matches', async () => {
+      repo.findAndCount.mockResolvedValue([[], 0]);
+      const result = await service.findPage(USER, {
+        page: 1,
+        limit: 5,
+      });
+      expect(result).toMatchObject({ total: 0, pageCount: 1, items: [] });
+    });
   });
 
   it('findOne throws when missing', async () => {

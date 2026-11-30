@@ -9,18 +9,29 @@ import {
   Patch,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
-import { TODO_COMPLETIONS_ROUTE, TODOS_ROUTE } from '../constants/index.js';
+import {
+  TODO_COMPLETIONS_ROUTE,
+  TODOS_PAGE_ROUTE,
+  TODOS_ROUTE,
+} from '../constants/index.js';
 import {
   createTodoSchema,
+  listTodosQuerySchema,
   occurrenceDateSchema,
   todoIdSchema,
   updateTodoSchema,
   type CreateTodoDto,
+  type ListTodosQuery,
   type UpdateTodoDto,
 } from './dto/todo.schema.js';
-import { TodosService, type TodoResponse } from './todos.service.js';
+import {
+  TodosService,
+  type TodoPage,
+  type TodoResponse,
+} from './todos.service.js';
 
 /** Every route requires a signed-in user and only touches that user's todos. */
 @Controller(TODOS_ROUTE)
@@ -38,6 +49,15 @@ export class TodosController {
   @Get()
   findAll(@CurrentUser('id') userId: string): Promise<TodoResponse[]> {
     return this.todosService.findAll(userId);
+  }
+
+  /** Declared before `:id` so `page` is never read as a todo id. */
+  @Get(TODOS_PAGE_ROUTE)
+  findPage(
+    @CurrentUser('id') userId: string,
+    @Query({ schema: listTodosQuerySchema }) query: ListTodosQuery,
+  ): Promise<TodoPage> {
+    return this.todosService.findPage(userId, query);
   }
 
   @Get(':id')

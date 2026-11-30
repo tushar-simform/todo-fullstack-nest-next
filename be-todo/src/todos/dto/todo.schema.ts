@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import {
   TIME_OF_DAY_PATTERN,
+  TODO_DEFAULT_PAGE,
+  TODO_DEFAULT_PAGE_SIZE,
   TODO_DESCRIPTION_MAX_LENGTH,
+  TODO_MAX_PAGE_SIZE,
+  TODO_SEARCH_MAX_LENGTH,
   TODO_MESSAGES,
   TODO_TITLE_MAX_LENGTH,
   WEEKDAY_MAX,
@@ -24,15 +28,26 @@ const repeatTimeSchema = z.string().regex(TIME_OF_DAY_PATTERN);
 
 export const occurrenceDateSchema = z.iso.date();
 
-export const createTodoSchema = z.object({
-  title: z.string().trim().min(1).max(TODO_TITLE_MAX_LENGTH),
-  description: z.string().trim().max(TODO_DESCRIPTION_MAX_LENGTH).optional(),
-  dueAt: dueAtSchema.optional(),
-  hasDueTime: z.boolean().optional(),
-  repeatDays: repeatDaysSchema.optional(),
-  repeatTime: repeatTimeSchema.nullable().optional(),
-  repeatStartDate: z.iso.date().nullable().optional(),
-});
+/** A todo is either dated (one-time) or repeating on some weekdays; never neither. */
+const dueDateRequiredIssue = {
+  code: 'custom' as const,
+  message: TODO_MESSAGES.dueDateRequired,
+  path: ['dueAt'],
+};
+
+export const createTodoSchema = z
+  .object({
+    title: z.string().trim().min(1).max(TODO_TITLE_MAX_LENGTH),
+    description: z.string().trim().max(TODO_DESCRIPTION_MAX_LENGTH).optional(),
+    dueAt: dueAtSchema.optional(),
+    hasDueTime: z.boolean().optional(),
+    repeatDays: repeatDaysSchema.optional(),
+    repeatTime: repeatTimeSchema.nullable().optional(),
+    repeatStartDate: z.iso.date().nullable().optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (!v.dueAt && !v.repeatDays?.length) ctx.addIssue(dueDateRequiredIssue);
+  });
 
 export const updateTodoSchema = z
   .object({
@@ -48,9 +63,28 @@ export const updateTodoSchema = z
   .partial()
   .refine((v) => Object.keys(v).length > 0, {
     message: TODO_MESSAGES.updateRequiresField,
+  })
+  .superRefine((v, ctx) => {
+    // Clearing the date is only allowed while the todo repeats.
+    if (v.dueAt === null && v.repeatDays?.length === 0) {
+      ctx.addIssue(dueDateRequiredIssue);
+    }
   });
 
 export const todoIdSchema = z.uuid();
 
+/** Query string of `GET /todos/page`. Numbers arrive as strings, so they are coerced. */
+export const listTodosQuerySchema = z.object({
+  search: z.string().trim().max(TODO_SEARCH_MAX_LENGTH).optional(),
+  page: z.coerce.number().int().min(1).default(TODO_DEFAULT_PAGE),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(TODO_MAX_PAGE_SIZE)
+    .default(TODO_DEFAULT_PAGE_SIZE),
+});
+
 export type CreateTodoDto = z.infer<typeof createTodoSchema>;
 export type UpdateTodoDto = z.infer<typeof updateTodoSchema>;
+export type ListTodosQuery = z.infer<typeof listTodosQuerySchema>;

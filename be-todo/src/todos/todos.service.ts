@@ -1,16 +1,33 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { ILike, In, Repository } from 'typeorm';
 import { TODO_MESSAGES } from '../constants/index.js';
 import { TodoCompletion } from './entities/todo-completion.entity.js';
 import { Todo } from './entities/todo.entity.js';
-import type { CreateTodoDto, UpdateTodoDto } from './dto/todo.schema.js';
+import type {
+  CreateTodoDto,
+  ListTodosQuery,
+  UpdateTodoDto,
+} from './dto/todo.schema.js';
 
 /** A todo plus the days (`YYYY-MM-DD`) a repeating todo was completed on. */
 export type TodoResponse = Omit<Todo, 'repeatTime' | 'userId'> & {
   repeatTime: string | null;
   completedDates: string[];
 };
+
+/** One page of a user's todos, newest first. */
+export type TodoPage = {
+  items: TodoResponse[];
+  /** Matches across all pages (after search). */
+  total: number;
+  page: number;
+  limit: number;
+  pageCount: number;
+};
+
+/** Escape `\`, `%` and `_` so user input is matched literally by `ILIKE`. */
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
 /** `HH:mm:ss` from Postgres -> `HH:mm`. */
 const toHourMinute = (time: string | null) => time?.slice(0, 5) ?? null;
@@ -61,21 +78,35 @@ export class TodosService {
       where: { userId },
       order: { createdAt: 'ASC' },
     });
-    const repeating = todos.filter((t) => t.repeatDays.length > 0);
-    const rows = repeating.length
-      ? await this.completions.find({
-          where: { todoId: In(repeating.map((t) => t.id)) },
-        })
-      : [];
+    return this.withCompletionsFor(todos);
+  }
 
-    const datesByTodo = new Map<string, string[]>();
-    for (const { todoId, occurrenceDate } of rows) {
-      datesByTodo.set(todoId, [
-        ...(datesByTodo.get(todoId) ?? []),
-        occurrenceDate,
-      ]);
-    }
-    return todos.map((t) => toResponse(t, datesByTodo.get(t.id)));
+  /** Search (title or description, case-insensitive) + pagination, newest first. */
+  async findPage(
+    userId: string,
+    { search, page, limit }: ListTodosQuery,
+  ): Promise<TodoPage> {
+    const pattern = search ? `%${escapeLike(search)}%` : undefined;
+    const [todos, total] = await this.todos.findAndCount({
+      // An array of conditions is an OR; `userId` is repeated in each so it always applies.
+      where: pattern
+        ? [
+            { userId, title: ILike(pattern) },
+            { userId, description: ILike(pattern) },
+          ]
+        : { userId },
+      // `id` breaks ties so items never repeat or vanish between pages.
+      order: { createdAt: 'DESC', id: 'ASC' },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+    return {
+      items: await this.withCompletionsFor(todos),
+      total,
+      page,
+      limit,
+      pageCount: Math.max(1, Math.ceil(total / limit)),
+    };
   }
 
   async findOne(userId: string, id: string): Promise<TodoResponse> {
@@ -121,6 +152,25 @@ export class TodosService {
     const todo = await this.todos.findOneBy({ id, userId });
     if (!todo) throw new NotFoundException(TODO_MESSAGES.notFound(id));
     return todo;
+  }
+
+  /** Loads completed days for the repeating todos in `todos` (one query for all). */
+  private async withCompletionsFor(todos: Todo[]): Promise<TodoResponse[]> {
+    const repeating = todos.filter((t) => t.repeatDays.length > 0);
+    const rows = repeating.length
+      ? await this.completions.find({
+          where: { todoId: In(repeating.map((t) => t.id)) },
+        })
+      : [];
+
+    const datesByTodo = new Map<string, string[]>();
+    for (const { todoId, occurrenceDate } of rows) {
+      datesByTodo.set(todoId, [
+        ...(datesByTodo.get(todoId) ?? []),
+        occurrenceDate,
+      ]);
+    }
+    return todos.map((t) => toResponse(t, datesByTodo.get(t.id)));
   }
 
   private async withCompletions(todo: Todo): Promise<TodoResponse> {

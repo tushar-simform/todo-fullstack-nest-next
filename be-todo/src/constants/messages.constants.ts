@@ -1,6 +1,7 @@
 export const TODO_MESSAGES = {
   notFound: (id: string) => `Todo ${id} not found`,
   updateRequiresField: 'At least one field must be provided',
+  dueDateRequired: 'Choose a due date, or pick the days to repeat on',
 } as const;
 
 export const AUTH_MESSAGES = {
