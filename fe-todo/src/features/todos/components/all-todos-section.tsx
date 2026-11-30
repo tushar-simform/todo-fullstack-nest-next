@@ -3,7 +3,7 @@ import { parseListQuery } from "../list-query";
 import { AllTodosView } from "./all-todos-view";
 
 type AllTodosSectionProps = {
-  /** The page's `searchParams` promise (`?q=&sort=&page=&limit=`). */
+  /** The page's `searchParams` promise (`?q=&page=&limit=`). */
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 

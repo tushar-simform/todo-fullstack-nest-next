@@ -84,12 +84,7 @@ export function AllTodosView({ data, query }: AllTodosViewProps) {
   return (
     <div className="flex flex-col gap-4">
       {hasTodos && (
-        <TodoToolbar
-          query={searchText}
-          onQueryChange={setSearchText}
-          sort={query.sort}
-          onSortChange={(sort) => goTo({ sort, page: 1 })}
-        />
+        <TodoToolbar query={searchText} onQueryChange={setSearchText} />
       )}
       <TodoList
         occurrences={occurrences}

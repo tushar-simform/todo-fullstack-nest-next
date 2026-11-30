@@ -1,4 +1,3 @@
-import { TODO_DEFAULT_SORT, type TodoSort } from "@/constants";
 import type { Occurrence } from "./types";
 
 /** Keep occurrences whose title or description contains `query` (case-insensitive). */
@@ -11,31 +10,6 @@ export function filterBySearch(
   return items.filter(({ todo }) =>
     `${todo.title} ${todo.description ?? ""}`.toLowerCase().includes(needle),
   );
-}
-
-/**
- * Reorder occurrences. The default keeps the tab's own order (e.g. Upcoming is by date);
- * any other choice sorts by that field, with undated todos last for "due date".
- */
-export function sortOccurrences(
-  items: Occurrence[],
-  sort: TodoSort,
-): Occurrence[] {
-  if (sort === TODO_DEFAULT_SORT) return items;
-  const created = (o: Occurrence) => Date.parse(o.todo.createdAt);
-  const due = (o: Occurrence) => o.dueAt?.getTime() ?? Infinity;
-  const byTitle = (a: Occurrence, b: Occurrence) =>
-    a.todo.title.localeCompare(b.todo.title, undefined, {
-      sensitivity: "base",
-    });
-  const compare: Record<TodoSort, (a: Occurrence, b: Occurrence) => number> = {
-    newest: (a, b) => created(b) - created(a),
-    oldest: (a, b) => created(a) - created(b),
-    title_asc: byTitle,
-    title_desc: (a, b) => byTitle(b, a),
-    due_date: (a, b) => (due(a) === due(b) ? 0 : due(a) < due(b) ? -1 : 1),
-  };
-  return [...items].sort(compare[sort]);
 }
 
 export type Page<T> = {

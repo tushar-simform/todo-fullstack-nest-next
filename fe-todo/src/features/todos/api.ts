@@ -12,17 +12,15 @@ export async function getTodos(): Promise<Todo[]> {
   return res.json();
 }
 
-/** One searched + paginated page of todos, in the requested order (uncached, like `getTodos`). */
+/** One searched + paginated page of todos, newest first (uncached, like `getTodos`). */
 export async function getTodoPage({
   search,
-  sort,
   page,
   limit,
 }: TodoListQuery): Promise<TodoPage> {
   const params = new URLSearchParams({
     page: String(page),
     limit: String(limit),
-    sort,
   });
   if (search) params.set("search", search);
   const res = await request(`${API_PATHS.todosPage}?${params}`);

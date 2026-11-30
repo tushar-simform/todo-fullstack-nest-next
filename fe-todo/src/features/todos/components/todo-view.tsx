@@ -2,7 +2,7 @@
 
 import { TODO_EMPTY_COPY, TODO_SEARCH_EMPTY_COPY } from "@/constants";
 import { formatDayHeading, parseDateKey } from "@/lib/date";
-import { filterBySearch, paginate, sortOccurrences } from "../list-controls";
+import { filterBySearch, paginate } from "../list-controls";
 import { selectOccurrences } from "../occurrences";
 import type { Occurrence, TodoView } from "../types";
 import { useListControls } from "../use-list-controls";
@@ -34,9 +34,9 @@ export function TodoView({ view }: { view: TodoView }) {
   const items = selectOccurrences(view, todos, current);
   const isSearching = controls.query.trim() !== "";
 
-  // Search, sort, then paginate, so page counts always reflect the matches.
+  // Search first, then paginate, so page counts always reflect the matches.
   const page = paginate(
-    sortOccurrences(filterBySearch(items, controls.query), controls.sort),
+    filterBySearch(items, controls.query),
     controls.page,
     controls.pageSize,
   );
@@ -46,12 +46,7 @@ export function TodoView({ view }: { view: TodoView }) {
   return (
     <div className="flex flex-col gap-4">
       {items.length > 0 && (
-        <TodoToolbar
-          query={controls.query}
-          onQueryChange={controls.setQuery}
-          sort={controls.sort}
-          onSortChange={controls.setSort}
-        />
+        <TodoToolbar query={controls.query} onQueryChange={controls.setQuery} />
       )}
 
       {view === "upcoming" && page.items.length > 0 ? (

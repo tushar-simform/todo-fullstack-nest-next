@@ -57,12 +57,9 @@ export type TodoPage = {
   pageCount: number;
 };
 
-import type { TodoSort } from "@/constants";
-
-/** Search, sort + pagination state of the "All" tab; lives in the URL (`?q=&sort=&page=&limit=`). */
+/** Search + pagination state of the "All" tab; lives in the URL (`?q=&page=&limit=`). */
 export type TodoListQuery = {
   search: string;
-  sort: TodoSort;
   page: number;
   limit: number;
 };

@@ -110,16 +110,6 @@ export const TODO_DEFAULT_PAGE_SIZE = TODO_PAGE_SIZE_OPTIONS[0];
 export const TODO_SEARCH_MAX_LENGTH = 100;
 /** Wait for typing to pause before asking the API. */
 export const TODO_SEARCH_DEBOUNCE_MS = 300;
-/** Mirrors the API's `sort` values. The first is the default (newest first). */
-export const TODO_SORT_OPTIONS = [
-  { value: "newest", label: "Newest first" },
-  { value: "oldest", label: "Oldest first" },
-  { value: "title_asc", label: "Title A-Z" },
-  { value: "title_desc", label: "Title Z-A" },
-  { value: "due_date", label: "Due date" },
-] as const;
-export type TodoSort = (typeof TODO_SORT_OPTIONS)[number]["value"];
-export const TODO_DEFAULT_SORT: TodoSort = TODO_SORT_OPTIONS[0].value;
 export const TODO_SEARCH_PLACEHOLDER = "Search todos...";
 export const TODO_SEARCH_EMPTY_COPY = {
   title: "No matching todos",
