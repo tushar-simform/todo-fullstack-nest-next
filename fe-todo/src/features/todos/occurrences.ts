@@ -1,5 +1,11 @@
 import { RECURRING_LOOKAHEAD_DAYS, RECURRING_LOOKBACK_DAYS } from "@/constants";
-import { addDays, dateAt, parseDateKey, startOfDay, toDateKey } from "@/lib/date";
+import {
+  addDays,
+  dateAt,
+  parseDateKey,
+  startOfDay,
+  toDateKey,
+} from "@/lib/date";
 import type { Occurrence, Todo, TodoView } from "./types";
 
 export const isRecurring = (todo: Todo) => todo.repeatDays.length > 0;
@@ -34,7 +40,9 @@ function onceOccurrence(todo: Todo): Occurrence {
     dueAt,
     hasTime: todo.hasDueTime,
     isCompleted: todo.isCompleted,
-    sortAt: todo.isCompleted ? new Date(todo.updatedAt) : (dueAt ?? new Date(todo.createdAt)),
+    sortAt: todo.isCompleted
+      ? new Date(todo.updatedAt)
+      : (dueAt ?? new Date(todo.createdAt)),
   };
 }
 
@@ -51,7 +59,8 @@ function repeatBetween(todo: Todo, from: Date, to: Date): Occurrence[] {
 function currentOccurrence(todo: Todo, today: Date): Occurrence {
   if (!isRecurring(todo)) return onceOccurrence(todo);
   const startKey = todo.repeatStartDate;
-  const from = startKey && startKey > toDateKey(today) ? parseDateKey(startKey) : today;
+  const from =
+    startKey && startKey > toDateKey(today) ? parseDateKey(startKey) : today;
   return repeatBetween(todo, from, addDays(from, 6))[0] ?? onceOccurrence(todo);
 }
 
@@ -60,7 +69,11 @@ function currentOccurrence(todo: Todo, today: Date): Occurrence {
 const byDueAt = (a: Occurrence, b: Occurrence) =>
   (a.dueAt?.getTime() ?? 0) - (b.dueAt?.getTime() ?? 0);
 
-export function selectOccurrences(view: TodoView, todos: Todo[], now: Date): Occurrence[] {
+export function selectOccurrences(
+  view: TodoView,
+  todos: Todo[],
+  now: Date,
+): Occurrence[] {
   const today = startOfDay(now);
   const todayKey = toDateKey(today);
   const once = todos.filter((t) => !isRecurring(t));
@@ -69,10 +82,15 @@ export function selectOccurrences(view: TodoView, todos: Todo[], now: Date): Occ
   switch (view) {
     case "today": {
       const items = [
-        ...once.filter((t) => t.dueAt && toDateKey(new Date(t.dueAt)) === todayKey).map(onceOccurrence),
+        ...once
+          .filter((t) => t.dueAt && toDateKey(new Date(t.dueAt)) === todayKey)
+          .map(onceOccurrence),
         ...repeating.flatMap((t) => repeatBetween(t, today, today)),
       ];
-      return items.sort((a, b) => Number(a.isCompleted) - Number(b.isCompleted) || byDueAt(a, b));
+      return items.sort(
+        (a, b) =>
+          Number(a.isCompleted) - Number(b.isCompleted) || byDueAt(a, b),
+      );
     }
     case "all":
       return todos.map((t) => currentOccurrence(t, today));
@@ -88,7 +106,9 @@ export function selectOccurrences(view: TodoView, todos: Todo[], now: Date): Occ
     case "upcoming": {
       const tomorrow = addDays(today, 1);
       return [
-        ...once.map(onceOccurrence).filter((o) => o.dateKey !== null && o.dateKey > todayKey),
+        ...once
+          .map(onceOccurrence)
+          .filter((o) => o.dateKey !== null && o.dateKey > todayKey),
         ...repeating.flatMap((t) =>
           repeatBetween(t, tomorrow, addDays(today, RECURRING_LOOKAHEAD_DAYS)),
         ),
@@ -107,20 +127,28 @@ export function selectOccurrences(view: TodoView, todos: Todo[], now: Date): Occ
 }
 
 /** Every dated occurrence whose day falls in [from, to] (inclusive); undated todos are skipped. */
-export function selectOccurrencesBetween(todos: Todo[], from: Date, to: Date): Occurrence[] {
+export function selectOccurrencesBetween(
+  todos: Todo[],
+  from: Date,
+  to: Date,
+): Occurrence[] {
   const fromKey = toDateKey(from);
   const toKey = toDateKey(to);
   return todos.flatMap((todo) =>
     isRecurring(todo)
       ? repeatBetween(todo, from, to)
-      : [onceOccurrence(todo)].filter((o) => o.dateKey !== null && o.dateKey >= fromKey && o.dateKey <= toKey),
+      : [onceOccurrence(todo)].filter(
+          (o) =>
+            o.dateKey !== null && o.dateKey >= fromKey && o.dateKey <= toKey,
+        ),
   );
 }
 
 /** Counts for the tab badges. */
 export function selectCounts(todos: Todo[], now: Date) {
   return {
-    today: selectOccurrences("today", todos, now).filter((o) => !o.isCompleted).length,
+    today: selectOccurrences("today", todos, now).filter((o) => !o.isCompleted)
+      .length,
     due: selectOccurrences("due", todos, now).length,
     upcoming: selectOccurrences("upcoming", todos, now).length,
   };

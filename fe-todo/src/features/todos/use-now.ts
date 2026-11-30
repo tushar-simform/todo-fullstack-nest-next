@@ -30,5 +30,9 @@ function subscribe(onChange: () => void) {
  * and first render so time-dependent UI never causes a hydration mismatch.
  */
 export function useNow(): number | null {
-  return useSyncExternalStore(subscribe, () => now, () => null);
+  return useSyncExternalStore(
+    subscribe,
+    () => now,
+    () => null,
+  );
 }

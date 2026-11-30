@@ -16,14 +16,15 @@ export function TodoTabs() {
   const counts = now === null ? null : selectCounts(todos, new Date(now));
 
   return (
-    <nav
-      aria-label="Todo views"
-      className="animate-fade-up mb-6"
-    >
+    <nav aria-label="Todo views" className="animate-fade-up mb-6">
       <div className="grid w-full grid-cols-5 gap-1 rounded-xl border border-border bg-surface p-1 shadow-card sm:inline-flex sm:w-auto">
         {TODO_TABS.map(({ view, label, href }) => {
           const active = pathname === href;
-          const count = counts && (view === "today" || view === "due" || view === "upcoming") ? counts[view] : 0;
+          const count =
+            counts &&
+            (view === "today" || view === "due" || view === "upcoming")
+              ? counts[view]
+              : 0;
           return (
             <Link
               key={view}

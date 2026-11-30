@@ -1,4 +1,10 @@
-import { addDays, formatDay, formatRelative, formatTime, startOfDay } from "@/lib/date";
+import {
+  addDays,
+  formatDay,
+  formatRelative,
+  formatTime,
+  startOfDay,
+} from "@/lib/date";
 import type { DueBucket } from "./types";
 
 export function getDueBucket(due: Date, now: Date): DueBucket {

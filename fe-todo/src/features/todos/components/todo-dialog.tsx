@@ -5,7 +5,8 @@ import { TODO_DIALOG_TITLES } from "@/constants";
 import type { Todo, TodoInput } from "../types";
 import { TodoForm } from "./todo-form";
 
-export type EditorState = { mode: "create" } | { mode: "edit"; todo: Todo } | null;
+export type EditorState =
+  { mode: "create" } | { mode: "edit"; todo: Todo } | null;
 
 type TodoDialogProps = {
   editor: EditorState;
@@ -17,7 +18,11 @@ type TodoDialogProps = {
 export function TodoDialog({ editor, onClose, onSubmit }: TodoDialogProps) {
   const mode = editor?.mode ?? "create";
   return (
-    <Dialog open={editor !== null} onClose={onClose} title={TODO_DIALOG_TITLES[mode]}>
+    <Dialog
+      open={editor !== null}
+      onClose={onClose}
+      title={TODO_DIALOG_TITLES[mode]}
+    >
       {editor && (
         <TodoForm
           // Remount per todo so edit state never leaks between todos.

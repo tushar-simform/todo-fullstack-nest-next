@@ -27,7 +27,13 @@ export function useTodos() {
  * Single source of truth for all todo tabs: optimistic state, mutations and the
  * create/edit dialog. Lives in the shared layout, so switching tabs is instant.
  */
-export function TodosProvider({ todos, children }: { todos: Todo[]; children: ReactNode }) {
+export function TodosProvider({
+  todos,
+  children,
+}: {
+  todos: Todo[];
+  children: ReactNode;
+}) {
   const actions = useTodoActions(todos);
   const editor = useTodoEditor(actions);
 
@@ -53,7 +59,11 @@ export function TodosProvider({ todos, children }: { todos: Todo[]; children: Re
         <PlusIcon strokeWidth={2.5} />
       </button>
 
-      <TodoDialog editor={editor.editor} onClose={editor.close} onSubmit={editor.submit} />
+      <TodoDialog
+        editor={editor.editor}
+        onClose={editor.close}
+        onSubmit={editor.submit}
+      />
     </TodosContext>
   );
 }

@@ -103,3 +103,12 @@ export const MailIcon = (p: IconProps) => (
 export const ChartIcon = (p: IconProps) => (
   <Icon {...p}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></Icon>
 );
+export const SearchIcon = (p: IconProps) => (
+  <Icon {...p}><path d="m21 21-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" /></Icon>
+);
+export const ChevronLeftIcon = (p: IconProps) => (
+  <Icon {...p}><path d="m15 18-6-6 6-6" /></Icon>
+);
+export const ChevronRightIcon = (p: IconProps) => (
+  <Icon {...p}><path d="m9 18 6-6-6-6" /></Icon>
+);

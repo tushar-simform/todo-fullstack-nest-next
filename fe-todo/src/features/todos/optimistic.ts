@@ -4,7 +4,12 @@ import type { Todo, TodoInput } from "./types";
 export type OptimisticAction =
   | { type: "add"; todo: Todo }
   | { type: "toggle"; id: string; isCompleted: boolean }
-  | { type: "toggle-occurrence"; id: string; dateKey: string; isCompleted: boolean }
+  | {
+      type: "toggle-occurrence";
+      id: string;
+      dateKey: string;
+      isCompleted: boolean;
+    }
   | { type: "update"; id: string; input: TodoInput }
   | { type: "remove"; id: string };
 

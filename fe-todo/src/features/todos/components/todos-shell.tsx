@@ -7,7 +7,9 @@ import { TodosProvider } from "./todos-provider";
 export async function TodosShell({ children }: { children: ReactNode }) {
   const todos = await getTodos();
   // Newest first. Sorted here so the client never re-sorts on every render.
-  const sorted = [...todos].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const sorted = [...todos].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt),
+  );
 
   return (
     <TodosProvider todos={sorted}>

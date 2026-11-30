@@ -1,12 +1,15 @@
 "use client";
 
-import { TODO_EMPTY_COPY } from "@/constants";
+import { TODO_EMPTY_COPY, TODO_SEARCH_EMPTY_COPY } from "@/constants";
 import { formatDayHeading, parseDateKey } from "@/lib/date";
+import { filterBySearch, paginate, sortOccurrences } from "../list-controls";
 import { selectOccurrences } from "../occurrences";
 import type { Occurrence, TodoView } from "../types";
+import { useListControls } from "../use-list-controls";
 import { useNow } from "../use-now";
 import { TodoList } from "./todo-list";
-import { TodoProgress } from "./todo-progress";
+import { TodoPagination } from "./todo-pagination";
+import { TodoToolbar } from "./todo-toolbar";
 import { useTodos } from "./todos-provider";
 import { TodosSkeleton } from "./todos-skeleton";
 
@@ -24,33 +27,59 @@ function groupByDay(items: Occurrence[]) {
 export function TodoView({ view }: { view: TodoView }) {
   const { todos, toggle, remove, openEdit } = useTodos();
   const now = useNow();
+  const controls = useListControls();
   if (now === null) return <TodosSkeleton />;
 
   const current = new Date(now);
   const items = selectOccurrences(view, todos, current);
-  const list = { onToggle: toggle, onEdit: openEdit, onDelete: remove, empty: TODO_EMPTY_COPY[view] };
+  const isSearching = controls.query.trim() !== "";
 
-  if (view === "upcoming" && items.length > 0) {
-    return (
-      <div className="flex flex-col gap-6">
-        {groupByDay(items).map(([dateKey, group]) => (
-          <section key={dateKey} className="animate-fade-up flex flex-col gap-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
-              {dateKey === "none" ? "No date" : formatDayHeading(parseDateKey(dateKey), current)}
-            </h2>
-            <TodoList occurrences={group} {...list} />
-          </section>
-        ))}
-      </div>
-    );
-  }
+  // Search, sort, then paginate, so page counts always reflect the matches.
+  const page = paginate(
+    sortOccurrences(filterBySearch(items, controls.query), controls.sort),
+    controls.page,
+    controls.pageSize,
+  );
+  const empty = isSearching ? TODO_SEARCH_EMPTY_COPY : TODO_EMPTY_COPY[view];
+  const list = { onToggle: toggle, onEdit: openEdit, onDelete: remove, empty };
 
   return (
     <div className="flex flex-col gap-4">
-      {view === "today" && items.length > 0 && (
-        <TodoProgress total={items.length} completed={items.filter((i) => i.isCompleted).length} />
+      {items.length > 0 && (
+        <TodoToolbar
+          query={controls.query}
+          onQueryChange={controls.setQuery}
+          sort={controls.sort}
+          onSortChange={controls.setSort}
+        />
       )}
-      <TodoList occurrences={items} {...list} />
+
+      {view === "upcoming" && page.items.length > 0 ? (
+        <div className="flex flex-col gap-6">
+          {groupByDay(page.items).map(([dateKey, group]) => (
+            <section
+              key={dateKey}
+              className="animate-fade-up flex flex-col gap-3"
+            >
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
+                {dateKey === "none"
+                  ? "No date"
+                  : formatDayHeading(parseDateKey(dateKey), current)}
+              </h2>
+              <TodoList occurrences={group} {...list} />
+            </section>
+          ))}
+        </div>
+      ) : (
+        <TodoList occurrences={page.items} {...list} />
+      )}
+
+      <TodoPagination
+        page={page}
+        pageSize={controls.pageSize}
+        onPageChange={controls.setPage}
+        onPageSizeChange={controls.setPageSize}
+      />
     </div>
   );
 }

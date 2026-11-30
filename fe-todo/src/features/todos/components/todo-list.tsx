@@ -26,7 +26,11 @@ export function TodoList({ occurrences, empty, ...handlers }: TodoListProps) {
     <Card className="overflow-hidden">
       <ul className="divide-y divide-border">
         {occurrences.map((occurrence) => (
-          <TodoItem key={occurrence.key} occurrence={occurrence} {...handlers} />
+          <TodoItem
+            key={occurrence.key}
+            occurrence={occurrence}
+            {...handlers}
+          />
         ))}
       </ul>
     </Card>

@@ -20,6 +20,8 @@ export const MESSAGES = {
   tooManyAttempts: "Too many attempts. Please try again in a few minutes.",
   /** `wait` comes from formatWait(), e.g. "45 seconds" or "12 minutes". */
   rateLimited: (wait: string) => `You've reached the limit. Please try again in ${wait}.`,
+  dueDateRequired: "Choose a due date.",
+  invalidTime: "Enter a valid time.",
   invalidRepeat: "Choose at least one weekday for a repeating todo.",
   invalidDueDate: "Please choose a valid due date.",
   loadTodosFailedTitle: "Couldn't load your todos",

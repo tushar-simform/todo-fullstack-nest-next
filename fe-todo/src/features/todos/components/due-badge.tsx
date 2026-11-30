@@ -13,7 +13,11 @@ const tone: Record<DueBucket, string> = {
   upcoming: "bg-surface-muted text-muted",
 };
 
-type DueBadgeProps = { dueAt: Date | null; hasTime: boolean; completed: boolean };
+type DueBadgeProps = {
+  dueAt: Date | null;
+  hasTime: boolean;
+  completed: boolean;
+};
 
 /** Due date pill. Renders nothing until mounted (time/locale are client-only). */
 export function DueBadge({ dueAt, hasTime, completed }: DueBadgeProps) {
@@ -23,7 +27,8 @@ export function DueBadge({ dueAt, hasTime, completed }: DueBadgeProps) {
   const due = describeDue(dueAt, hasTime, new Date(now), completed);
   // Finished items keep their date but never look overdue.
   const bucket = completed ? "upcoming" : due.bucket;
-  const Icon = bucket === "overdue" ? AlertIcon : hasTime ? ClockIcon : CalendarIcon;
+  const Icon =
+    bucket === "overdue" ? AlertIcon : hasTime ? ClockIcon : CalendarIcon;
 
   return (
     <span

@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import { IconButton } from "@/components/ui/icon-button";
-import { CheckIcon, PencilIcon, TrashIcon, UndoIcon } from "@/components/ui/icons";
+import {
+  CheckIcon,
+  PencilIcon,
+  TrashIcon,
+  UndoIcon,
+} from "@/components/ui/icons";
 import { TODO_EXIT_ANIMATION_MS } from "@/constants";
 import { cn } from "@/lib/cn";
 import { isTempId } from "../optimistic";
@@ -19,7 +24,12 @@ type TodoItemProps = {
   onDelete: (id: string) => void;
 };
 
-export function TodoItem({ occurrence, onToggle, onEdit, onDelete }: TodoItemProps) {
+export function TodoItem({
+  occurrence,
+  onToggle,
+  onEdit,
+  onDelete,
+}: TodoItemProps) {
   const { todo, isCompleted } = occurrence;
   const [leaving, setLeaving] = useState(false);
   const [confirm, setConfirm] = useState<"toggle" | "delete" | null>(null);
@@ -50,7 +60,10 @@ export function TodoItem({ occurrence, onToggle, onEdit, onDelete }: TodoItemPro
         >
           <CheckIcon
             strokeWidth={3}
-            className={cn("size-3.5 transition-all duration-300", isCompleted ? "scale-100 opacity-100" : "scale-0 opacity-0")}
+            className={cn(
+              "size-3.5 transition-all duration-300",
+              isCompleted ? "scale-100 opacity-100" : "scale-0 opacity-0",
+            )}
           />
         </span>
       </div>
@@ -70,7 +83,11 @@ export function TodoItem({ occurrence, onToggle, onEdit, onDelete }: TodoItemPro
           </p>
         )}
         <div className="mt-2 flex flex-wrap gap-2">
-          <DueBadge dueAt={occurrence.dueAt} hasTime={occurrence.hasTime} completed={isCompleted} />
+          <DueBadge
+            dueAt={occurrence.dueAt}
+            hasTime={occurrence.hasTime}
+            completed={isCompleted}
+          />
           {repeating && <RepeatBadge days={todo.repeatDays} />}
         </div>
       </div>
@@ -84,7 +101,11 @@ export function TodoItem({ occurrence, onToggle, onEdit, onDelete }: TodoItemPro
         >
           {isCompleted ? <UndoIcon /> : <CheckIcon />}
         </IconButton>
-        <IconButton label="Edit todo" onClick={() => onEdit(todo)} disabled={pending}>
+        <IconButton
+          label="Edit todo"
+          onClick={() => onEdit(todo)}
+          disabled={pending}
+        >
           <PencilIcon />
         </IconButton>
         <IconButton

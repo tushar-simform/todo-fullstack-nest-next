@@ -3,7 +3,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function TodosSkeleton() {
   return (
-    <div className="flex flex-col gap-4" role="status" aria-label="Loading todos">
+    <div
+      className="flex flex-col gap-4"
+      role="status"
+      aria-label="Loading todos"
+    >
       <Skeleton className="h-28" />
       <Skeleton className="h-10 w-64" />
       <Card className="divide-y divide-border">

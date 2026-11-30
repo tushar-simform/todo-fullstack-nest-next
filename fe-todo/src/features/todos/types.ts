@@ -47,4 +47,24 @@ export type Occurrence = {
   sortAt: Date;
 };
 
+/** One page of todos from `GET /todos/page` (search + pagination done by the API). */
+export type TodoPage = {
+  items: Todo[];
+  /** Matches across all pages. */
+  total: number;
+  page: number;
+  limit: number;
+  pageCount: number;
+};
+
+import type { TodoSort } from "@/constants";
+
+/** Search, sort + pagination state of the "All" tab; lives in the URL (`?q=&sort=&page=&limit=`). */
+export type TodoListQuery = {
+  search: string;
+  sort: TodoSort;
+  page: number;
+  limit: number;
+};
+
 export type ActionResult = { ok: true } | { ok: false; error: string };

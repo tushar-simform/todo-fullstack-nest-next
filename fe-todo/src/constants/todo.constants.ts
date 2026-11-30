@@ -43,12 +43,30 @@ export const TODO_VIEW_SUBTITLES: Record<TodoView, string> = {
   done: "Everything you've completed.",
 };
 
-export const TODO_EMPTY_COPY: Record<TodoView, { title: string; description: string }> = {
-  today: { title: "Nothing planned for today", description: "Enjoy the calm, or add a todo with New todo." },
-  all: { title: "Nothing here yet", description: "Add your first todo and start getting things done." },
-  due: { title: "Nothing overdue", description: "You're all caught up. Nice work!" },
-  upcoming: { title: "Nothing upcoming", description: "Give a todo a future date and it will show up here." },
-  done: { title: "Nothing completed yet", description: "Finish a todo and it will show up here." },
+export const TODO_EMPTY_COPY: Record<
+  TodoView,
+  { title: string; description: string }
+> = {
+  today: {
+    title: "Nothing planned for today",
+    description: "Enjoy the calm, or add a todo with New todo.",
+  },
+  all: {
+    title: "Nothing here yet",
+    description: "Add your first todo and start getting things done.",
+  },
+  due: {
+    title: "Nothing overdue",
+    description: "You're all caught up. Nice work!",
+  },
+  upcoming: {
+    title: "Nothing upcoming",
+    description: "Give a todo a future date and it will show up here.",
+  },
+  done: {
+    title: "Nothing completed yet",
+    description: "Finish a todo and it will show up here.",
+  },
 };
 
 /* ---------- Recurrence ---------- */
@@ -81,3 +99,29 @@ export const WEEKDAY_PRESETS = [
 export const RECURRING_LOOKBACK_DAYS = 7;
 /** How far ahead repeating todos are listed under Upcoming. */
 export const RECURRING_LOOKAHEAD_DAYS = 14;
+
+/* ---------- Search & pagination ---------- */
+
+export const TODO_PAGE_SIZE_OPTIONS = [5, 10, 20, 50] as const;
+/** The pager only appears when a list has more todos than this. */
+export const TODO_PAGINATION_MIN_TOTAL = 5;
+export const TODO_DEFAULT_PAGE_SIZE = TODO_PAGE_SIZE_OPTIONS[0];
+/** Mirrors the API limit on `search`. */
+export const TODO_SEARCH_MAX_LENGTH = 100;
+/** Wait for typing to pause before asking the API. */
+export const TODO_SEARCH_DEBOUNCE_MS = 300;
+/** Mirrors the API's `sort` values. The first is the default (newest first). */
+export const TODO_SORT_OPTIONS = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "title_asc", label: "Title A-Z" },
+  { value: "title_desc", label: "Title Z-A" },
+  { value: "due_date", label: "Due date" },
+] as const;
+export type TodoSort = (typeof TODO_SORT_OPTIONS)[number]["value"];
+export const TODO_DEFAULT_SORT: TodoSort = TODO_SORT_OPTIONS[0].value;
+export const TODO_SEARCH_PLACEHOLDER = "Search todos...";
+export const TODO_SEARCH_EMPTY_COPY = {
+  title: "No matching todos",
+  description: "Try a different search term.",
+};

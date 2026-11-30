@@ -8,7 +8,11 @@ import {
   toggleTodoAction,
   updateTodoAction,
 } from "./actions";
-import { createTempTodo, todosReducer, type OptimisticAction } from "./optimistic";
+import {
+  createTempTodo,
+  todosReducer,
+  type OptimisticAction,
+} from "./optimistic";
 import { isRecurring } from "./occurrences";
 import type { ActionResult, Occurrence, Todo, TodoInput } from "./types";
 
@@ -21,7 +25,10 @@ export function useTodoActions(todos: Todo[]) {
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  function mutate(action: OptimisticAction, perform: () => Promise<ActionResult>) {
+  function mutate(
+    action: OptimisticAction,
+    perform: () => Promise<ActionResult>,
+  ) {
     setError(null);
     startTransition(async () => {
       dispatch(action);
@@ -35,12 +42,15 @@ export function useTodoActions(todos: Todo[]) {
     error,
     clearError: () => setError(null),
     add: (input: TodoInput) =>
-      mutate({ type: "add", todo: createTempTodo(input) }, () => createTodoAction(input)),
+      mutate({ type: "add", todo: createTempTodo(input) }, () =>
+        createTodoAction(input),
+      ),
     /** Complete / un-complete one occurrence (a single day for repeating todos). */
     toggle: ({ todo, dateKey }: Occurrence, isCompleted: boolean) => {
       if (isRecurring(todo) && dateKey) {
-        mutate({ type: "toggle-occurrence", id: todo.id, dateKey, isCompleted }, () =>
-          toggleOccurrenceAction(todo.id, dateKey, isCompleted),
+        mutate(
+          { type: "toggle-occurrence", id: todo.id, dateKey, isCompleted },
+          () => toggleOccurrenceAction(todo.id, dateKey, isCompleted),
         );
       } else {
         mutate({ type: "toggle", id: todo.id, isCompleted }, () =>
@@ -50,6 +60,7 @@ export function useTodoActions(todos: Todo[]) {
     },
     update: (id: string, input: TodoInput) =>
       mutate({ type: "update", id, input }, () => updateTodoAction(id, input)),
-    remove: (id: string) => mutate({ type: "remove", id }, () => deleteTodoAction(id)),
+    remove: (id: string) =>
+      mutate({ type: "remove", id }, () => deleteTodoAction(id)),
   };
 }

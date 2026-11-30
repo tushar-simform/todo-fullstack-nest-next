@@ -15,9 +15,16 @@ import {
   WEEKDAYS,
   type RepeatMode,
 } from "@/constants";
-import { addDays, buildDueAt, toDateInput, toDateKey, toTimeInput } from "@/lib/date";
+import {
+  addDays,
+  buildDueAt,
+  toDateInput,
+  toDateKey,
+  toTimeInput,
+} from "@/lib/date";
 import { isRecurring } from "../occurrences";
 import { sameDays } from "../repeat";
+import { fieldErrors, todoFormSchema, type TodoFormErrors } from "../schema";
 import type { Todo, TodoInput } from "../types";
 
 type TodoFormProps = {
@@ -30,13 +37,22 @@ type TodoFormProps = {
 function initialSchedule(todo?: Todo) {
   const today = toDateKey(new Date());
   if (todo && isRecurring(todo)) {
-    return { mode: "repeat" as RepeatMode, date: todo.repeatStartDate ?? today, time: todo.repeatTime ?? "" };
+    return {
+      mode: "repeat" as RepeatMode,
+      date: todo.repeatStartDate ?? today,
+      time: todo.repeatTime ?? "",
+    };
   }
   if (todo?.dueAt) {
     const due = new Date(todo.dueAt);
-    return { mode: "once" as RepeatMode, date: toDateInput(due), time: todo.hasDueTime ? toTimeInput(due) : "" };
+    return {
+      mode: "once" as RepeatMode,
+      date: toDateInput(due),
+      time: todo.hasDueTime ? toTimeInput(due) : "",
+    };
   }
-  return { mode: "once" as RepeatMode, date: "", time: "" };
+  // New todos are due today by default; the time stays optional.
+  return { mode: "once" as RepeatMode, date: todo ? "" : today, time: "" };
 }
 
 /** Create / edit form: title, details, and a one-time or repeating schedule. */
@@ -50,8 +66,9 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
   const [time, setTime] = useState(initial.time);
   const [days, setDays] = useState<number[]>(todo?.repeatDays ?? []);
 
+  const [errors, setErrors] = useState<TodoFormErrors>({});
+
   const repeating = mode === "repeat";
-  const canSubmit = title.trim() !== "" && (!repeating || days.length > 0);
 
   function handleModeChange(next: RepeatMode) {
     setMode(next);
@@ -60,15 +77,32 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
   }
 
   function toggleDay(day: number) {
+    setErrors((current) => ({ ...current, days: undefined }));
     setDays((current) =>
-      current.includes(day) ? current.filter((d) => d !== day) : [...current, day],
+      current.includes(day)
+        ? current.filter((d) => d !== day)
+        : [...current, day],
     );
   }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!canSubmit) return;
-    const base = { title, description };
+    const parsed = todoFormSchema.safeParse({
+      title,
+      description,
+      mode,
+      date,
+      time,
+      days,
+    });
+    if (!parsed.success) {
+      setErrors(fieldErrors(parsed.error));
+      return;
+    }
+    const base = {
+      title: parsed.data.title,
+      description: parsed.data.description,
+    };
     onSubmit(
       repeating
         ? {
@@ -91,13 +125,17 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <Field label="Title" htmlFor={`${id}-title`}>
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <Field label="Title" htmlFor={`${id}-title`} error={errors.title}>
         <TextField
           id={`${id}-title`}
           autoFocus
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            setErrors((current) => ({ ...current, title: undefined }));
+          }}
+          aria-invalid={Boolean(errors.title)}
           placeholder="What needs to be done?"
           maxLength={TODO_TITLE_MAX_LENGTH}
           autoComplete="off"
@@ -124,9 +162,17 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
       {repeating && (
         <div className="animate-fade-in flex flex-col gap-2">
           <span className="text-sm font-medium text-muted">Repeat on</span>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Repeat on weekdays">
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Repeat on weekdays"
+          >
             {WEEKDAYS.map(({ value, short }) => (
-              <Chip key={value} active={days.includes(value)} onClick={() => toggleDay(value)}>
+              <Chip
+                key={value}
+                active={days.includes(value)}
+                onClick={() => toggleDay(value)}
+              >
                 {short}
               </Chip>
             ))}
@@ -148,15 +194,27 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
 
       <div className="flex flex-col gap-2">
         <div className="grid grid-cols-2 gap-3">
-          <Field label={repeating ? "Starts on" : "Due date"} htmlFor={`${id}-date`}>
+          <Field
+            label={repeating ? "Starts on" : "Due date"}
+            htmlFor={`${id}-date`}
+            error={errors.date}
+          >
             <TextField
               id={`${id}-date`}
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => {
+                setDate(e.target.value);
+                setErrors((current) => ({ ...current, date: undefined }));
+              }}
+              aria-invalid={Boolean(errors.date)}
             />
           </Field>
-          <Field label={repeating ? "Time of day" : "Time"} htmlFor={`${id}-time`}>
+          <Field
+            label={repeating ? "Time of day (optional)" : "Time (optional)"}
+            htmlFor={`${id}-time`}
+            error={errors.time}
+          >
             <TextField
               id={`${id}-time`}
               type="time"
@@ -172,37 +230,30 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
             {TODO_QUICK_DATES.map(({ label, daysFromToday }) => (
               <Chip
                 key={label}
-                active={date === toDateInput(addDays(new Date(), daysFromToday))}
-                onClick={() => setDate(toDateInput(addDays(new Date(), daysFromToday)))}
+                active={
+                  date === toDateInput(addDays(new Date(), daysFromToday))
+                }
+                onClick={() =>
+                  setDate(toDateInput(addDays(new Date(), daysFromToday)))
+                }
               >
                 {label}
               </Chip>
             ))}
-            {(date || time) && (
-              <Chip
-                onClick={() => {
-                  setDate("");
-                  setTime("");
-                }}
-              >
-                Clear
-              </Chip>
-            )}
+            {time && <Chip onClick={() => setTime("")}>Clear time</Chip>}
           </div>
         )}
       </div>
 
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="min-h-4 text-xs text-muted" aria-live="polite">
-          {repeating && days.length === 0 ? "Pick at least one weekday." : ""}
+          {errors.days ?? ""}
         </p>
         <div className="flex gap-2 *:flex-1 sm:*:flex-none">
           <Button variant="ghost" onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="submit" disabled={!canSubmit}>
-            {todo ? "Save changes" : "Add todo"}
-          </Button>
+          <Button type="submit">{todo ? "Save changes" : "Add todo"}</Button>
         </div>
       </div>
     </form>

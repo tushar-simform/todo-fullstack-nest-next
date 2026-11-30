@@ -25,6 +25,7 @@ export const API_PATHS = {
   resetPassword: "/auth/reset-password",
   me: "/auth/me",
   todos: "/todos",
+  todosPage: "/todos/page",
   todo: (id: string) => `/todos/${encodeURIComponent(id)}`,
   completion: (id: string, date: string) => `/todos/${encodeURIComponent(id)}/completions/${encodeURIComponent(date)}`,
 } as const;
