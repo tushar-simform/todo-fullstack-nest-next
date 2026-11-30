@@ -5,7 +5,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { TODO_TITLE_MAX_LENGTH, TODOS_TABLE } from '../constants/index.js';
+import { TODO_TITLE_MAX_LENGTH, TODOS_TABLE } from '../../constants/index.js';
 
 @Entity(TODOS_TABLE)
 export class Todo {

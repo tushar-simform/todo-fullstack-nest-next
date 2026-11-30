@@ -6,7 +6,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import { USERS_TABLE } from '../constants/index.js';
+import { USERS_TABLE } from '../../constants/index.js';
 
 @Entity(USERS_TABLE)
 @Unique('users_email_key', ['email'])

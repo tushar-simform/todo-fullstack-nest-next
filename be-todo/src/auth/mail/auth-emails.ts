@@ -5,8 +5,8 @@ import {
   MAIL_BRAND,
   MAIL_FONT_STACK,
   MAIL_MONO_STACK,
-} from '../constants/index.js';
-import { MAIL_LOGO_ATTACHMENT, emailLayout } from '../mail/email-layout.js';
+} from '../../constants/index.js';
+import { MAIL_LOGO_ATTACHMENT, emailLayout } from '../../mail/email-layout.js';
 
 export type AuthEmail = {
   subject: string;

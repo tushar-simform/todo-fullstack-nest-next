@@ -2,9 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { TODO_MESSAGES } from '../constants/index.js';
-import { TodoCompletion } from './todo-completion.entity.js';
-import { Todo } from './todo.entity.js';
-import type { CreateTodoDto, UpdateTodoDto } from './todo.schema.js';
+import { TodoCompletion } from './entities/todo-completion.entity.js';
+import { Todo } from './entities/todo.entity.js';
+import type { CreateTodoDto, UpdateTodoDto } from './dto/todo.schema.js';
 
 /** A todo plus the days (`YYYY-MM-DD`) a repeating todo was completed on. */
 export type TodoResponse = Omit<Todo, 'repeatTime' | 'userId'> & {

@@ -7,7 +7,7 @@ import {
   WEEKDAY_MAX,
   WEEKDAY_MIN,
   WEEKDAYS_PER_WEEK,
-} from '../constants/index.js';
+} from '../../constants/index.js';
 
 /** ISO-8601 instant (with offset or Z) -> Date. */
 const dueAtSchema = z.iso

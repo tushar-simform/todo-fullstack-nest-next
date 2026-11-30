@@ -1,7 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
-import type { TodoCompletion } from './todo-completion.entity.js';
-import type { Todo } from './todo.entity.js';
+import type { TodoCompletion } from './entities/todo-completion.entity.js';
+import type { Todo } from './entities/todo.entity.js';
 import { TodosService } from './todos.service.js';
 
 const USER = 'user-1';

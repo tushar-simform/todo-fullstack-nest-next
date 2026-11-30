@@ -8,8 +8,8 @@ import {
   AUTH_CODE_RESEND_COOLDOWN_SECONDS,
   AUTH_CODE_TTL_MINUTES,
   type AuthCodePurpose,
-} from '../constants/index.js';
-import { AuthCode } from './auth-code.entity.js';
+} from '../../constants/index.js';
+import { AuthCode } from '../entities/auth-code.entity.js';
 
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60 * MS_PER_SECOND;

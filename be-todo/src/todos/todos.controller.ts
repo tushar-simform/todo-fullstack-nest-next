@@ -19,7 +19,7 @@ import {
   updateTodoSchema,
   type CreateTodoDto,
   type UpdateTodoDto,
-} from './todo.schema.js';
+} from './dto/todo.schema.js';
 import { TodosService, type TodoResponse } from './todos.service.js';
 
 /** Every route requires a signed-in user and only touches that user's todos. */

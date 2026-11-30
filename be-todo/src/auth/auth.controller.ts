@@ -25,7 +25,7 @@ import {
   VERIFY_EMAIL_ROUTE,
 } from '../constants/index.js';
 import { toPublicUser, type PublicUser } from '../users/users.service.js';
-import { AccountsService } from './accounts.service.js';
+import { AccountsService } from './services/accounts.service.js';
 import {
   emailOnlySchema,
   loginSchema,
@@ -37,9 +37,12 @@ import {
   type RegisterDto,
   type ResetPasswordDto,
   type VerifyEmailDto,
-} from './auth.schema.js';
-import { CredentialsService } from './credentials.service.js';
-import { ThrottleEmailSends, ThrottlePerEmail } from './throttle.decorators.js';
+} from './dto/auth.schema.js';
+import { CredentialsService } from './services/credentials.service.js';
+import {
+  ThrottleEmailSends,
+  ThrottlePerEmail,
+} from '../common/throttling/throttle.decorators.js';
 
 @Controller(AUTH_ROUTE)
 export class AuthController {

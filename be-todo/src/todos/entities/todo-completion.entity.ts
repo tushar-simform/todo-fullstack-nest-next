@@ -5,7 +5,7 @@ import {
   PrimaryGeneratedColumn,
   Unique,
 } from 'typeorm';
-import { TODO_COMPLETIONS_TABLE } from '../constants/index.js';
+import { TODO_COMPLETIONS_TABLE } from '../../constants/index.js';
 
 /** One finished occurrence (a calendar day) of a repeating todo. */
 @Entity(TODO_COMPLETIONS_TABLE)

@@ -1,12 +1,12 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { PasswordHasher } from '@nestjs/authentication';
 import { QueryFailedError } from 'typeorm';
-import { AUTH_CODE_PURPOSE } from '../constants/index.js';
-import type { User } from '../users/user.entity.js';
-import type { UsersService } from '../users/users.service.js';
+import { AUTH_CODE_PURPOSE } from '../../constants/index.js';
+import type { User } from '../../users/entities/user.entity.js';
+import type { UsersService } from '../../users/users.service.js';
 import { AccountsService } from './accounts.service.js';
 import type { AuthCodesService } from './auth-codes.service.js';
-import type { AuthMailService } from './auth-mail.service.js';
+import type { AuthMailService } from '../mail/auth-mail.service.js';
 
 const duplicateEmailError = () =>
   Object.assign(new QueryFailedError('INSERT', [], new Error('duplicate')), {

@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>be-todo: How Auth Works</title>
+<style>
+  :root {
+    --bg: #f6f8fb; --card: #ffffff; --ink: #14202e; --muted: #5d6b7c; --line: #dbe2ea;
+    --teal: #0f9d8f; --teal-soft: #dff5f2; --blue: #2f6fe4; --blue-soft: #e3ecfd;
+    --amber: #b86e00; --amber-soft: #fff1d6; --red: #c8372d; --red-soft: #fde5e3;
+    --green: #1f8a4c; --green-soft: #def4e6; --code: #eef2f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1520; --card: #151f2d; --ink: #e6edf5; --muted: #93a2b5; --line: #26354a;
+      --teal: #2fd0bf; --teal-soft: #10332f; --blue: #7aa7ff; --blue-soft: #16264a;
+      --amber: #f0b254; --amber-soft: #3a2b0e; --red: #ff8179; --red-soft: #3d1815;
+      --green: #5fd68b; --green-soft: #12301f; --code: #0f1927;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  h2 { font-size: 1.35rem; margin: 48px 0 6px; }
+  h2 .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: var(--bg); font-size: .9rem; margin-right: 8px; }
+  p.lead { color: var(--muted); margin: 0 0 14px; max-width: 70ch; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; background: var(--code); padding: 1px 6px; border-radius: 5px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+
+  /* ---- glossary ---- */
+  .gloss { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .gloss .card { padding: 12px 14px; font-size: .92rem; }
+  .gloss b { color: var(--teal); }
+
+  /* ---- module map ---- */
+  .layers { display: grid; gap: 14px; }
+  .layer-title { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .node { flex: 1 1 200px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); padding: 10px 12px; cursor: default; transition: .15s; }
+  .node h4 { margin: 0; font-size: .98rem; }
+  .node small { color: var(--muted); display: block; margin: 2px 0 6px; }
+  .node .file { font-size: .72rem; color: var(--muted); font-family: ui-monospace, monospace; }
+  .node.ext { border-style: dashed; }
+  .node.dim { opacity: .3; }
+  .node.hot { border-color: var(--teal); background: var(--teal-soft); }
+  .node.dep { border-color: var(--blue); background: var(--blue-soft); }
+  .node.used { border-color: var(--amber); background: var(--amber-soft); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin-top: 10px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+  /* ---- pipeline ---- */
+  .pipe { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+  .stage { flex: 1 1 150px; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 12px; position: relative; font-size: .88rem; }
+  .stage b { display: block; font-size: .95rem; }
+  .stage .why { color: var(--muted); font-size: .8rem; margin-top: 4px; }
+  .stage:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); color: var(--muted); z-index: 1; }
+  .stage.fail { border-color: var(--red); }
+  .tag { display: inline-block; font-size: .7rem; padding: 0 6px; border-radius: 99px; background: var(--red-soft); color: var(--red); margin-top: 6px; }
+
+  /* ---- flow tabs + sequence diagram ---- */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .tab { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 7px 12px; border-radius: 99px; cursor: pointer; font: inherit; font-size: .88rem; }
+  .tab[aria-selected="true"] { background: var(--teal); border-color: var(--teal); color: var(--bg); font-weight: 600; }
+  .tab:focus-visible, .btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .flow-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 6px; }
+  .flow-head .route { font-weight: 700; }
+  .summary { color: var(--muted); margin: 0 0 12px; max-width: 75ch; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+  .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 14px; cursor: pointer; font: inherit; font-size: .88rem; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .counter { color: var(--muted); font-size: .85rem; }
+
+  .seq-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .seq { min-width: 860px; padding: 8px 8px 12px; }
+  .lanes, .step { display: grid; grid-template-columns: repeat(8, 1fr); }
+  .lane-h { text-align: center; font-size: .72rem; font-weight: 700; padding: 6px 2px; border-bottom: 2px solid var(--line); line-height: 1.2; }
+  .lane-h small { display: block; font-weight: 400; color: var(--muted); font-size: .64rem; }
+  .step { position: relative; height: 54px; cursor: pointer; border-radius: 8px; opacity: .35; transition: opacity .2s, background .2s; }
+  .step.seen { opacity: .75; }
+  .step.active { opacity: 1; background: var(--teal-soft); }
+  .step .cell { position: relative; }
+  .step .cell::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed var(--line); }
+  .arrow { position: absolute; top: 50%; height: 0; border-top: 2px solid var(--blue); z-index: 2; }
+  .arrow.ret { border-top-style: dashed; border-top-color: var(--green); }
+  .arrow.self { display: none; }
+  .arrow::after { content: ""; position: absolute; top: -6px; border: 5px solid transparent; }
+  .arrow.right::after { right: -2px; border-left: 9px solid var(--blue); border-right: 0; }
+  .arrow.left::after { left: -2px; border-right: 9px solid var(--blue); border-left: 0; }
+  .arrow.ret.right::after { border-left-color: var(--green); }
+  .arrow.ret.left::after { border-right-color: var(--green); }
+  .self-dot { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--amber); transform: translate(-50%, -50%); z-index: 2; }
+  .lbl { position: absolute; left: 0; right: 0; top: 3px; text-align: center; font-size: .72rem; z-index: 3; pointer-events: none; padding: 0 4px; }
+  .lbl span { background: var(--card); padding: 0 5px; border-radius: 4px; }
+  .step.active .lbl span { background: var(--teal-soft); font-weight: 600; }
+  .num { position: absolute; left: 4px; top: 4px; font-size: .68rem; color: var(--muted); z-index: 3; }
+
+  .detail { margin-top: 12px; border-left: 4px solid var(--teal); }
+  .detail h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .detail .where { font-size: .8rem; color: var(--muted); margin-bottom: 8px; }
+  .detail .note { background: var(--amber-soft); color: var(--ink); border-radius: 8px; padding: 8px 10px; margin-top: 10px; font-size: .9rem; }
+  .detail .fail { background: var(--red-soft); border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: .9rem; }
+  pre.snip { background: var(--code); padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: .8rem; margin: 8px 0 0; }
+
+  /* ---- code lifecycle ---- */
+  .life { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .life .card { font-size: .9rem; }
+  .life h4 { margin: 0 0 4px; color: var(--teal); }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+  .rules .card { font-size: .9rem; }
+  .rules b { display: block; margin-bottom: 2px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+  .table-scroll { overflow-x: auto; }
+  .ok { color: var(--green); font-weight: 600; } .bad { color: var(--red); font-weight: 600; }
+  footer { margin-top: 48px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>How authentication works in <span class="mono">be-todo</span></h1>
+<p class="lead">A visual walk-through of the <code>src/auth/</code> module as it exists in this repo: which file does what, how a request travels through NestJS, and what happens step by step for register, verify, login and password reset.</p>
+
+<!-- ============ 0. vocabulary ============ -->
+<h2><span class="n">0</span>Six NestJS words you need</h2>
+<p class="lead">Everything in the diagrams below is one of these.</p>
+<div class="gloss">
+  <div class="card"><b>Module</b><br>A folder's "box" (<code>*.module.ts</code>). Lists its controllers and providers, and which other modules it imports.</div>
+  <div class="card"><b>Controller</b><br>Receives the HTTP request (<code>@Post('login')</code>) and returns the response. Thin: it calls services.</div>
+  <div class="card"><b>Provider / Service</b><br>A class marked <code>@Injectable()</code> that holds the real logic. Nest creates it once and hands it to whoever asks.</div>
+  <div class="card"><b>Dependency injection</b><br>You write <code>constructor(private users: UsersService)</code>; Nest passes the instance in. You never call <code>new</code>.</div>
+  <div class="card"><b>Guard</b><br>Runs <i>before</i> the controller and says yes/no (rate limit, "is the JWT valid?").</div>
+  <div class="card"><b>Pipe</b><br>Runs before the controller too, and validates/transforms input. Here: Zod schemas via <code>@Body({ schema })</code>.</div>
+</div>
+
+<!-- ============ 1. module map ============ -->
+<h2><span class="n">1</span>Who depends on whom</h2>
+<p class="lead">Hover (or tap) a box. <b style="color:var(--teal)">Green</b> = the one you picked, <b style="color:var(--blue)">blue</b> = what it injects (needs), <b style="color:var(--amber)">amber</b> = who uses it. Read top to bottom: HTTP comes in at the top, data lives at the bottom.</p>
+<div class="layers card" id="map"></div>
+<div class="legend">
+  <span><i style="background:var(--card);border:2px dashed var(--line)"></i>dashed = comes from a Nest package, not our code</span>
+</div>
+
+<!-- ============ 2. pipeline ============ -->
+<h2><span class="n">2</span>What happens to every request, before your code runs</h2>
+<p class="lead">All auth routes pass through the same pipeline. Each stage can stop the request early.</p>
+<div class="pipe">
+  <div class="stage"><b>1. ThrottlerGuard</b>Counts requests. Global 300/min per IP, plus stricter per-email limits on auth routes.<div class="why"><code>app.module.ts</code> (APP_GUARD) · <code>common/throttling/</code></div><span class="tag">429 + Retry-After</span></div>
+  <div class="stage"><b>2. Authentication guard</b>Needs a valid JWT on every route unless the route has <code>@Public()</code>.<div class="why">from <code>AuthenticationModule</code> · provider: <code>JwtAuth</code></div><span class="tag">401</span></div>
+  <div class="stage"><b>3. Zod pipe</b>Checks the body against the schema (email format, password 8-128, code = 6 digits).<div class="why"><code>auth/dto/auth.schema.ts</code></div><span class="tag">400</span></div>
+  <div class="stage"><b>4. Controller</b>Method like <code>login()</code> runs and calls services.<div class="why"><code>auth/auth.controller.ts</code></div></div>
+  <div class="stage"><b>5. Response</b>Return value becomes JSON; <code>@HttpCode(204)</code> sets the status.<div class="why">Exceptions become 4xx automatically.</div></div>
+</div>
+<p class="lead" style="margin-top:12px">Order matters: the throttler is registered in the <b>root</b> module so it runs <i>before</i> the auth guard. A brute-forcer is slowed down even when sending garbage tokens.</p>
+
+<!-- ============ 3. flows ============ -->
+<h2><span class="n">3</span>Step through each flow</h2>
+<p class="lead">Pick a flow, then press <b>Next</b> (or click any row). <span style="color:var(--blue);font-weight:600">Solid blue</span> arrows are calls, <span style="color:var(--green);font-weight:600">dashed green</span> are returns, an <span style="color:var(--amber);font-weight:600">amber dot</span> is work done inside one component.</p>
+
+<div class="tabs" id="tabs" role="tablist" aria-label="Auth flows"></div>
+<div class="flow-head"><span class="route mono" id="route"></span><span id="status"></span></div>
+<p class="summary" id="summary"></p>
+
+<div class="controls">
+  <button class="btn" id="prev">← Back</button>
+  <button class="btn primary" id="next">Next →</button>
+  <button class="btn" id="reset">Restart</button>
+  <button class="btn" id="all">Show all</button>
+  <span class="counter" id="counter"></span>
+</div>
+
+<div class="seq-scroll"><div class="seq" id="seq"></div></div>
+<div class="card detail" id="detail" aria-live="polite"></div>
+
+<!-- ============ 4. code lifecycle ============ -->
+<h2><span class="n">4</span>The 6-digit code, from birth to death</h2>
+<p class="lead"><code>AuthCodesService</code> is the most delicate piece. One table (<code>auth_codes</code>), one row per (user, purpose), and only a hash is stored.</p>
+<div class="life">
+  <div class="card"><h4>① issue()</h4>Row for this user+purpose younger than <b>60 s</b>? Do nothing (returns <code>null</code>, no new mail). Otherwise generate 6 random digits with <code>randomInt</code>, store <code>sha256(userId:purpose:code)</code>, expiry <b>+10 min</b>, attempts 0. <code>upsert</code> replaces any older code.</div>
+  <div class="card"><h4>② email</h4><code>AuthMailService</code> sends it and does <b>not</b> wait (fire-and-forget), so response time can't reveal whether an account exists. Dev default: printed in the server log.</div>
+  <div class="card"><h4>③ consume()</h4>No row → false. Expired → delete row, false. Hash differs → <code>failedAttempts + 1</code>; at <b>5</b> wrong guesses the row is deleted. Match → delete row (single-use) and return true.</div>
+  <div class="card"><h4>④ after</h4>The caller (<code>AccountsService</code>) turns a <code>false</code> into one generic 400 "invalid code", so the client can't tell expired from wrong.</div>
+</div>
+
+<!-- ============ 5. security ============ -->
+<h2><span class="n">5</span>Why the code looks "odd" (security choices)</h2>
+<div class="rules">
+  <div class="card"><b>Same 401 for wrong email and wrong password</b><code>CredentialsService.verify</code> always runs the hasher, even with no user (dummy hash), so neither message nor timing shows which emails exist.</div>
+  <div class="card"><b>"Unverified" is revealed only after the password is right</b>So the 403 <code>EMAIL_NOT_VERIFIED</code> can't be used to probe for registered emails.</div>
+  <div class="card"><b>forgot-password always answers 204</b>Whether or not the account exists. Same for resend-verification.</div>
+  <div class="card"><b>Insert first, don't "check then insert"</b><code>register()</code> inserts and catches Postgres error <code>23505</code> (unique violation). Two simultaneous sign-ups can't both slip through a check.</div>
+  <div class="card"><b>Throttle by email, not IP</b>The Next.js server is the only caller, so every user shares one IP. <code>accountEmail</code> is the tracker key.</div>
+  <div class="card"><b>JWT is stateless</b>No session table. Trade-off: a token can't be revoked before it expires (7 days), not even after a password reset.</div>
+</div>
+
+<h2><span class="n">6</span>Cheat sheet: every route</h2>
+<div class="card table-scroll">
+<table>
+  <thead><tr><th>Route</th><th>Public?</th><th>Limits</th><th>Success</th><th>Calls</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">POST /auth/register</td><td class="ok">yes</td><td>5/h per email + 60 s cooldown</td><td>201 <code>{ email }</code></td><td>accounts.register</td></tr>
+    <tr><td class="mono">POST /auth/verify-email</td><td class="ok">yes</td><td>10 / 15 min per email</td><td>200 token + user</td><td>accounts.verifyEmail, tokens.issue</td></tr>
+    <tr><td class="mono">POST /auth/login</td><td class="ok">yes</td><td>10 / 15 min per email</td><td>200 token + user</td><td>credentials.verify, tokens.issue</td></tr>
+    <tr><td class="mono">POST /auth/resend-verification</td><td class="ok">yes</td><td>5/h + 60 s cooldown</td><td>204</td><td>accounts.resendVerification</td></tr>
+    <tr><td class="mono">POST /auth/forgot-password</td><td class="ok">yes</td><td>5/h + 60 s cooldown</td><td>204</td><td>accounts.forgotPassword</td></tr>
+    <tr><td class="mono">POST /auth/reset-password</td><td class="ok">yes</td><td>10 / 15 min per email</td><td>204</td><td>accounts.resetPassword</td></tr>
+    <tr><td class="mono">GET /auth/me</td><td class="bad">no (JWT)</td><td>300/min per IP</td><td>200 <code>{ id, email }</code></td><td>(guard fills <code>@CurrentUser</code>)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer>Generated from the code in <span class="mono">be-todo/src/auth/</span>. If you change the flow, update the <code>FLOWS</code> data at the bottom of this file.</footer>
+</div>
+
+<script>
+/* ===================== MODULE MAP ===================== */
+const NODES = [
+  { id:'ctrl',   layer:'HTTP layer',     name:'AuthController', sub:'Routes + status codes. Thin.', file:'auth/auth.controller.ts', needs:['cred','acc','token'] },
+  { id:'jwt',    layer:'HTTP layer',     name:'JwtAuth', sub:'Verifies Bearer JWT on every protected route.', file:'auth/services/jwt-auth.provider.ts', needs:['users'] },
+  { id:'cred',   layer:'Business logic', name:'CredentialsService', sub:'Is this email + password right?', file:'auth/services/credentials.service.ts', needs:['users','hasher'] },
+  { id:'acc',    layer:'Business logic', name:'AccountsService', sub:'Register, verify email, forgot/reset password.', file:'auth/services/accounts.service.ts', needs:['users','codes','mail','hasher'] },
+  { id:'codes',  layer:'Business logic', name:'AuthCodesService', sub:'Create / check the 6-digit codes.', file:'auth/services/auth-codes.service.ts', needs:['codeRepo'] },
+  { id:'mail',   layer:'Business logic', name:'AuthMailService', sub:'Sends verification / reset emails.', file:'auth/mail/auth-mail.service.ts', needs:['mailer'] },
+  { id:'users',  layer:'Users module (imported by AuthModule)', name:'UsersService', sub:'Find / create / update users.', file:'users/users.service.ts', needs:['userRepo'] },
+  { id:'token',  layer:'From Nest packages', ext:true, name:'TokenService', sub:'issue(userId) → signed JWT.', file:'@nestjs/authentication', needs:[] },
+  { id:'hasher', layer:'From Nest packages', ext:true, name:'PasswordHasher', sub:'scrypt hash() / verify().', file:'@nestjs/authentication', needs:[] },
+  { id:'mailer', layer:'From Nest packages', ext:true, name:'Mailer', sub:'Transport: log (dev) or SMTP.', file:'@nestjs/mail', needs:[] },
+  { id:'codeRepo', layer:'Database (TypeORM)', name:'Repository<AuthCode>', sub:'Table auth_codes', file:'auth/entities/auth-code.entity.ts', needs:[] },
+  { id:'userRepo', layer:'Database (TypeORM)', name:'Repository<User>', sub:'Table users', file:'users/entities/user.entity.ts', needs:[] },
+];
+(function buildMap(){
+  const root = document.getElementById('map');
+  const layers = [...new Set(NODES.map(n=>n.layer))];
+  layers.forEach(l=>{
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<div class="layer-title">${l}</div><div class="row"></div>`;
+    const row = wrap.querySelector('.row');
+    NODES.filter(n=>n.layer===l).forEach(n=>{
+      const d = document.createElement('div');
+      d.className = 'node' + (n.ext?' ext':'');
+      d.dataset.id = n.id; d.tabIndex = 0;
+      d.innerHTML = `<h4>${n.name}</h4><small>${n.sub}</small><span class="file">${n.file}</span>`;
+      row.appendChild(d);
+    });
+    root.appendChild(wrap);
+  });
+  const all = [...root.querySelectorAll('.node')];
+  const byId = Object.fromEntries(NODES.map(n=>[n.id,n]));
+  function focus(id){
+    const needs = byId[id].needs;
+    const users = NODES.filter(n=>n.needs.includes(id)).map(n=>n.id);
+    all.forEach(el=>{
+      const i = el.dataset.id;
+      el.classList.remove('hot','dep','used','dim');
+      if (i===id) el.classList.add('hot');
+      else if (needs.includes(i)) el.classList.add('dep');
+      else if (users.includes(i)) el.classList.add('used');
+      else el.classList.add('dim');
+    });
+  }
+  const clear = ()=>all.forEach(el=>el.classList.remove('hot','dep','used','dim'));
+  all.forEach(el=>{
+    el.addEventListener('mouseenter',()=>focus(el.dataset.id));
+    el.addEventListener('focus',()=>focus(el.dataset.id));
+    el.addEventListener('click',()=>focus(el.dataset.id));
+    el.addEventListener('mouseleave',clear);
+    el.addEventListener('blur',clear);
+  });
+})();
+
+/* ===================== FLOWS ===================== */
+const LANES = [
+  {id:'client', t:'Client',    s:'Next.js / user'},
+  {id:'guard',  t:'Guards + pipe', s:'throttle, JWT, Zod'},
+  {id:'ctrl',   t:'Auth\nController', s:'auth.controller'},
+  {id:'svc',    t:'Accounts / Credentials', s:'services/'},
+  {id:'users',  t:'Users\nService', s:'users/'},
+  {id:'codes',  t:'AuthCodes\nService', s:'services/'},
+  {id:'mail',   t:'AuthMail\nService', s:'mail/'},
+  {id:'db',     t:'PostgreSQL', s:'users, auth_codes'},
+];
+const idx = Object.fromEntries(LANES.map((l,i)=>[l.id,i]));
+
+// step: [from, to, label, title, where, body, extra?]  extra: {note, fail, code, ret}
+const FLOWS = [
+{
+  id:'register', tab:'Register', route:'POST /auth/register', status:'201 { email }  (no token yet)',
+  summary:'Creates an unverified account and emails a 6-digit code. The user is not signed in until they verify the email.',
+  steps:[
+   ['client','guard','POST {email, password}','Request arrives','Next.js server → be-todo','The Next.js server (not the browser) calls the API with a JSON body.'],
+   ['guard','guard','throttle · public · validate','Guards and pipe run','app.module.ts · throttle.decorators.ts · auth.schema.ts','ThrottlerGuard: 300/min per IP, and <code>@ThrottleEmailSends()</code> allows 5 per email per hour plus 60 s between sends. The JWT guard is skipped because of <code>@Public()</code>. The Zod <code>registerSchema</code> checks email format and password length 8-128.',{fail:'Too many sends → 429 with <code>Retry-After</code> / <code>Retry-After-cooldown</code>. Bad body → 400.'}],
+   ['guard','ctrl','call register()','Controller method','auth.controller.ts','The validated body is passed in as a typed <code>RegisterDto</code>.',{code:"@Public()\n@Post(REGISTER_ROUTE)\n@ThrottleEmailSends()\nasync register(@Body({ schema: registerSchema }) body: RegisterDto) {\n  const user = await this.accounts.register(body.email, body.password);\n  return { email: user.email };\n}"}],
+   ['ctrl','svc','accounts.register()','Hand off to the service','accounts.service.ts','The controller does no logic itself. It delegates to <code>AccountsService</code>.'],
+   ['svc','svc','hash password (scrypt)','Hash the password','PasswordHasher from @nestjs/authentication','The plain password is turned into a salted scrypt hash. Only the hash is ever stored.'],
+   ['svc','users','users.create(email, hash)','Create the user','users.service.ts','The email is normalised (trimmed, NFC, lowercased) so <code>A@x.com</code> and <code>a@x.com</code> are one account. The new user has <code>emailVerifiedAt = null</code>.'],
+   ['users','db','INSERT INTO users','Insert, don\'t pre-check','user.entity.ts','The database\'s unique constraint on <code>email</code> is the single source of truth.',{note:'<b>If the email already exists</b> → Postgres error 23505 is caught in <code>register()</code>. Verified owner → <b>409 Conflict</b>. Never-verified owner → the account is "taken over": new password hash saved, then continue (the code still goes to the real mailbox).'}],
+   ['svc','codes','codes.issue(userId, "email_verification")','Ask for a code','auth-codes.service.ts','<code>sendCode()</code> asks <code>AuthCodesService</code> for a fresh code.'],
+   ['codes','db','upsert auth_codes (sha256 hash)','Store only the hash','auth-code.entity.ts','If a code was issued under 60 s ago, <code>issue()</code> returns <code>null</code> and nothing more is sent. Else: 6 random digits, hash stored, expires in 10 min, attempts reset to 0. The plain code is returned to the caller once and never saved.'],
+   ['svc','mail','mail.sendVerificationCode()','Send the email','auth-mail.service.ts','Fire-and-forget: the request does not wait for the mail server.'],
+   ['mail','client','email: "Your code is 123456"','Email delivered','@nestjs/mail transport','Dev (<code>MAIL_TRANSPORT=log</code>): the mail, including the code, is printed in the server log. Prod: SMTP.'],
+   ['ctrl','client','201 { email }','Response','auth.controller.ts','Only the email comes back. The frontend now shows the "enter your code" page.',{ret:true}],
+  ]
+},
+{
+  id:'verify', tab:'Verify email', route:'POST /auth/verify-email', status:'200 { accessToken, expiresIn, user }',
+  summary:'Checks the emailed code. On success the account is verified and the user is signed in (a JWT is issued).',
+  steps:[
+   ['client','guard','POST {email, code}','Request arrives','Next.js server → be-todo','The user typed the 6 digits from their email.'],
+   ['guard','guard','10 / 15 min per email · code = 6 digits','Guards and pipe','throttle.decorators.ts · auth.schema.ts','<code>@ThrottlePerEmail(10, 15)</code> limits guessing per email address. Zod requires <code>/^\\d{6}$/</code>.',{fail:'429 when over the limit, 400 when the code is not 6 digits.'}],
+   ['guard','ctrl','call verifyEmail()','Controller method','auth.controller.ts','',{code:"const user = await this.accounts.verifyEmail(body.email, body.code);\nconst token = await this.tokens.issue(user.id, { method: 'email_code' });\nreturn { ...token, user: toPublicUser(user) };"}],
+   ['ctrl','svc','accounts.verifyEmail()','Hand off','accounts.service.ts',''],
+   ['svc','users','users.findByEmail()','Find the user','users.service.ts',''],
+   ['users','db','SELECT FROM users','Query','',''],
+   ['svc','codes','codes.consume(userId, purpose, code)','Check the code','auth-codes.service.ts','Loads the row, rejects if expired, compares hashes with <code>timingSafeEqual</code>. A wrong guess increments <code>failedAttempts</code>; the 5th wrong guess deletes the code. A right guess deletes it too (single-use).',{fail:'Any failure (no user / no code / expired / wrong) → the same <b>400 "invalid code"</b>, so nothing is leaked.'}],
+   ['codes','db','SELECT / DELETE / UPDATE auth_codes','Database work','',''],
+   ['svc','users','users.markEmailVerified()','Mark verified','users.service.ts','Sets <code>emailVerifiedAt = now</code>.'],
+   ['users','db','UPDATE users SET email_verified_at','Save','',''],
+   ['ctrl','ctrl','tokens.issue(user.id) → JWT','Sign a JWT','TokenService from @nestjs/authentication','HS256, signed with <code>JWT_SECRET</code>, issuer <code>be-todo</code>, audience <code>fe-todo</code>, lifetime 7 days. <code>refreshToken: false</code> means no refresh token and no token table.'],
+   ['ctrl','client','200 { accessToken, expiresIn, user }','Response','auth.controller.ts','<code>toPublicUser</code> returns just <code>{ id, email }</code>, never the password hash. The Next.js server puts the token in an httpOnly cookie.',{ret:true}],
+  ]
+},
+{
+  id:'login', tab:'Login', route:'POST /auth/login', status:'200 token  ·  401  ·  403 EMAIL_NOT_VERIFIED',
+  summary:'Checks email + password. Wrong credentials and unknown emails look identical. An unverified account gets a new code and a 403.',
+  steps:[
+   ['client','guard','POST {email, password}','Request arrives','Next.js server → be-todo',''],
+   ['guard','guard','10 / 15 min per email','Guards and pipe','auth.controller.ts','<code>@ThrottlePerEmail(10, 15)</code>. Per email, not per IP, because the Next.js server is the only caller. Zod <code>loginSchema</code> only needs a non-empty password, so old passwords still work.',{fail:'429 when over the limit.'}],
+   ['guard','ctrl','call login()','Controller method','auth.controller.ts',''],
+   ['ctrl','svc','credentials.verify(email, password)','Check credentials','credentials.service.ts','',{code:"const user = await this.users.findByEmail(email);\nconst valid = await this.passwordHasher.verify(password, user?.passwordHash);\nreturn valid && user ? user : null;"}],
+   ['svc','users','users.findByEmail()','Find user (maybe none)','users.service.ts',''],
+   ['users','db','SELECT FROM users','Query','',''],
+   ['svc','svc','passwordHasher.verify() always runs','Constant-time check','PasswordHasher','Even when no user exists, a <b>dummy hash</b> is checked, so the response time doesn\'t reveal which emails are registered.',{fail:'No user, or wrong password → <b>401 "invalid credentials"</b>. Exactly the same response for both.'}],
+   ['ctrl','svc','if not verified → resendVerification()','Unverified? (only after password OK)','auth.controller.ts','This check comes <i>after</i> the password is proven correct, so a stranger can\'t learn whether an email is registered. A fresh code is sent (subject to the 60 s rule).',{fail:'→ <b>403</b> with <code>code: "EMAIL_NOT_VERIFIED"</code>. The frontend redirects to the verify page.'}],
+   ['ctrl','ctrl','tokens.issue(user.id, {method:"password"})','Sign a JWT','TokenService','Same JWT as in verify-email.'],
+   ['ctrl','client','200 { accessToken, expiresIn, user }','Response','auth.controller.ts','',{ret:true}],
+  ]
+},
+{
+  id:'forgot', tab:'Forgot password', route:'POST /auth/forgot-password', status:'204 always',
+  summary:'Emails a reset code if the account exists. The answer is always 204, so the endpoint can\'t be used to discover registered emails.',
+  steps:[
+   ['client','guard','POST {email}','Request arrives','',''],
+   ['guard','guard','5/h + 60 s cooldown','Guards and pipe','throttle.decorators.ts','<code>@ThrottleEmailSends()</code>. Counted per email whether or not an account exists, so a 429 never reveals anything.'],
+   ['guard','ctrl','call forgotPassword()','Controller method','auth.controller.ts',''],
+   ['ctrl','svc','accounts.forgotPassword(email)','Hand off','accounts.service.ts',''],
+   ['svc','users','users.findByEmail()','Find user','',''],
+   ['users','db','SELECT FROM users','Query','',''],
+   ['svc','codes','if user: codes.issue(…, "password_reset")','Issue a code','auth-codes.service.ts','Only when the user exists. Otherwise silently nothing. Purpose <code>password_reset</code> is a separate row from <code>email_verification</code>, so the two codes never collide.'],
+   ['codes','db','upsert auth_codes','Store hash','',''],
+   ['svc','mail','mail.sendPasswordResetCode()','Send the email','auth-mail.service.ts','Fire-and-forget, so timing doesn\'t reveal whether mail was sent.'],
+   ['ctrl','client','204 No Content','Response','','Same answer for known and unknown emails.',{ret:true}],
+  ]
+},
+{
+  id:'reset', tab:'Reset password', route:'POST /auth/reset-password', status:'204',
+  summary:'Sets a new password using the emailed code. It also verifies the email (the code proves the mailbox) but does not sign the user in.',
+  steps:[
+   ['client','guard','POST {email, code, password}','Request arrives','',''],
+   ['guard','guard','10 / 15 min · Zod: code + password 8-128','Guards and pipe','auth.schema.ts','<code>resetPasswordSchema</code> checks all three fields.'],
+   ['guard','ctrl','call resetPassword()','Controller method','auth.controller.ts',''],
+   ['ctrl','svc','accounts.resetPassword()','Hand off','accounts.service.ts',''],
+   ['svc','users','users.findByEmail()','Find user','',''],
+   ['users','db','SELECT FROM users','Query','',''],
+   ['svc','codes','codes.consume(userId, "password_reset", code)','Check the code','auth-codes.service.ts','Same rules as verify: expiry, 5 wrong guesses, single use.',{fail:'Any problem → <b>400 "invalid code"</b>.'}],
+   ['codes','db','SELECT / DELETE auth_codes','Database','',''],
+   ['svc','svc','hash new password','Hash','PasswordHasher',''],
+   ['svc','users','users.setPasswordHash(user, hash, {verifyEmail:true})','Save new password','users.service.ts','Also sets <code>emailVerifiedAt</code> if it was empty.'],
+   ['users','db','UPDATE users SET password_hash','Save','',''],
+   ['ctrl','client','204 No Content','Response','','The user is sent to the login page. Note: JWTs issued earlier remain valid until they expire (stateless tokens).',{ret:true}],
+  ]
+},
+{
+  id:'jwt', tab:'Protected request (JWT)', route:'GET /auth/me  (and every /todos route)', status:'200 { id, email }',
+  summary:'How a later request proves who it is. No login code runs here: the global authentication guard + JwtAuth do the work before the controller.',
+  steps:[
+   ['client','guard','GET  Authorization: Bearer <jwt>','Request arrives','Next.js server → be-todo','The Next.js server reads the token from its httpOnly cookie and attaches it as a header. Browser JavaScript never sees it.'],
+   ['guard','guard','ThrottlerGuard (300/min per IP)','Rate limit first','app.module.ts','Runs before the auth guard, because it is registered in the root module.'],
+   ['guard','guard','JwtAuth: signature, iss, aud, exp','Verify the token','jwt-auth.provider.ts','Provided by <code>JwtBearerProvider</code>. Checks the signature with <code>JWT_SECRET</code>, issuer <code>be-todo</code>, audience <code>fe-todo</code>, and expiry.',{fail:'Missing, forged or expired token → <b>401</b>. (The frontend then redirects to /login.)'}],
+   ['guard','users','validate({ sub }) → findById(sub)','Does the user still exist?','jwt-auth.provider.ts','<code>sub</code> is the user id inside the token. If the user was deleted, the token is rejected.',{code:"async validate({ sub }: JwtClaims) {\n  const user = sub ? await this.users.findById(sub) : null;\n  return user ? toPublicUser(user) : null;\n}"}],
+   ['users','db','SELECT FROM users WHERE id','Query','',''],
+   ['users','guard','PublicUser { id, email }','Becomes @CurrentUser()','','The returned object is attached to the request.',{ret:true}],
+   ['guard','ctrl','call me(@CurrentUser() user)','Controller runs','auth.controller.ts','Todo services take <code>@CurrentUser("id")</code> and filter every query by it, so one user can never read another user\'s todos.',{code:"@Get(ME_ROUTE)\nme(@CurrentUser() user: PublicUser): PublicUser {\n  return user;\n}"}],
+   ['ctrl','client','200 { id, email }','Response','','The frontend\'s <code>requireUser()</code> uses this to validate the session.',{ret:true}],
+  ]
+},
+];
+
+/* ===================== RENDER ===================== */
+const el = id => document.getElementById(id);
+let flow = FLOWS[0], pos = 0, showAll = false;
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderTabs(){
+  el('tabs').innerHTML = FLOWS.map(f=>`<button class="tab" role="tab" aria-selected="${f===flow}" data-id="${f.id}">${f.tab}</button>`).join('');
+  el('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+    flow = FLOWS.find(f=>f.id===b.dataset.id); pos = 0; showAll = false; renderAll();
+  });
+}
+
+function renderSeq(){
+  const head = `<div class="lanes">${LANES.map(l=>`<div class="lane-h">${l.t.replace('\n','<br>')}<small>${l.s}</small></div>`).join('')}</div>`;
+  const rows = flow.steps.map((s,i)=>{
+    const [from,to,label,,,,x] = s; const ret = x && x.ret;
+    const a = idx[from], b = idx[to];
+    let arrow;
+    if (a===b) arrow = `<div class="self-dot" style="left:${(a+.5)*12.5}%"></div>`;
+    else {
+      const l = Math.min(a,b), r = Math.max(a,b);
+      arrow = `<div class="arrow ${ret?'ret':''} ${b>a?'right':'left'}" style="left:${(l+.5)*12.5}%;width:${(r-l)*12.5}%"></div>`;
+    }
+    const mid = (a+b)/2;
+    const labelBox = `<div class="lbl" style="left:${Math.max(0,Math.min(mid-1.2,5.6))*12.5}%;right:auto;width:${25}%;text-align:center"><span>${esc(label)}</span></div>`;
+    const cells = LANES.map(()=>'<div class="cell"></div>').join('');
+    return `<div class="step" data-i="${i}"><span class="num">${i+1}</span>${cells}${arrow}${labelBox}</div>`;
+  }).join('');
+  el('seq').innerHTML = head + rows;
+  el('seq').querySelectorAll('.step').forEach(r=>r.onclick=()=>{ pos = +r.dataset.i; showAll=false; update(); });
+}
+
+function update(){
+  const n = flow.steps.length;
+  el('seq').querySelectorAll('.step').forEach((r,i)=>{
+    r.classList.toggle('active', !showAll && i===pos);
+    r.classList.toggle('seen', showAll || i<pos);
+    if (showAll) r.style.opacity = '';
+  });
+  const s = flow.steps[pos]; const [from,to,label,title,where,body,x] = s;
+  const lane = id => LANES[idx[id]].t.replace('\n',' ');
+  const dir = from===to ? `inside <b>${lane(from)}</b>` : `<b>${lane(from)}</b> → <b>${lane(to)}</b>`;
+  let html = `<h3>Step ${pos+1}: ${esc(title)}</h3><div class="where">${dir}${where?` · <span class="mono">${where}</span>`:''}</div>`;
+  html += `<div>${body || '<span style="color:var(--muted)">' + esc(label) + '</span>'}</div>`;
+  if (x && x.code) html += `<pre class="snip">${esc(x.code)}</pre>`;
+  if (x && x.note) html += `<div class="note">${x.note}</div>`;
+  if (x && x.fail) html += `<div class="fail">${x.fail}</div>`;
+  el('detail').innerHTML = html;
+  el('counter').textContent = showAll ? `All ${n} steps shown` : `Step ${pos+1} of ${n}`;
+  el('prev').disabled = pos===0 && !showAll;
+  el('next').disabled = pos===n-1 && !showAll;
+  el('route').textContent = flow.route;
+  el('status').innerHTML = `<span class="mono">${esc(flow.status)}</span>`;
+  el('summary').textContent = flow.summary;
+  const active = el('seq').querySelector('.step.active');
+  if (active) active.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+
+function renderAll(){ renderTabs(); renderSeq(); update(); }
+el('next').onclick = ()=>{ if (showAll) { showAll=false; pos=0; } else if (pos<flow.steps.length-1) pos++; update(); };
+el('prev').onclick = ()=>{ showAll=false; if (pos>0) pos--; update(); };
+el('reset').onclick = ()=>{ showAll=false; pos=0; update(); };
+el('all').onclick = ()=>{ showAll=true; update(); };
+document.addEventListener('keydown', e=>{
+  if (e.target.closest('input,textarea')) return;
+  if (e.key==='ArrowRight') el('next').click();
+  if (e.key==='ArrowLeft') el('prev').click();
+});
+renderAll();
+</script>
+</body>
+</html>

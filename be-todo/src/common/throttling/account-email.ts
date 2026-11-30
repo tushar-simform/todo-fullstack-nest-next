@@ -1,4 +1,4 @@
-import { UsersService } from '../users/users.service.js';
+import { UsersService } from '../../users/users.service.js';
 
 /** The email named in the request body, normalized, or `''` when absent. */
 export function accountEmail(req: { body?: { email?: unknown } }): string {

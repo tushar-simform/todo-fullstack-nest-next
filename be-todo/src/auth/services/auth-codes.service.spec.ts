@@ -1,6 +1,6 @@
 import type { Repository } from 'typeorm';
-import { AUTH_CODE_PURPOSE } from '../constants/index.js';
-import type { AuthCode } from './auth-code.entity.js';
+import { AUTH_CODE_PURPOSE } from '../../constants/index.js';
+import type { AuthCode } from '../entities/auth-code.entity.js';
 import { AuthCodesService } from './auth-codes.service.js';
 
 const purpose = AUTH_CODE_PURPOSE.emailVerification;

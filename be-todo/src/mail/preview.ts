@@ -1,6 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { passwordResetEmail, verificationEmail } from '../auth/auth-emails.js';
+import {
+  passwordResetEmail,
+  verificationEmail,
+} from '../auth/mail/auth-emails.js';
 import { MAIL_LOGO_CID } from '../constants/index.js';
 import { MAIL_LOGO_PATH } from './email-layout.js';
 

@@ -10,11 +10,11 @@ import {
   AUTH_MESSAGES,
   PG_UNIQUE_VIOLATION,
   type AuthCodePurpose,
-} from '../constants/index.js';
-import type { User } from '../users/user.entity.js';
-import { UsersService } from '../users/users.service.js';
+} from '../../constants/index.js';
+import type { User } from '../../users/entities/user.entity.js';
+import { UsersService } from '../../users/users.service.js';
 import { AuthCodesService } from './auth-codes.service.js';
-import { AuthMailService } from './auth-mail.service.js';
+import { AuthMailService } from '../mail/auth-mail.service.js';
 
 /** Sign-up, email verification and password reset. */
 @Injectable()

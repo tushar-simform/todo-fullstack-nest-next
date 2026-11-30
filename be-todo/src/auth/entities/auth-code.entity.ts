@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
-import { AUTH_CODES_TABLE } from '../constants/index.js';
+import { AUTH_CODES_TABLE } from '../../constants/index.js';
 
 /** The one active emailed code per user and purpose (a new code replaces the old). */
 @Entity(AUTH_CODES_TABLE)

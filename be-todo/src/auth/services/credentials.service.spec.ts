@@ -1,6 +1,6 @@
 import type { PasswordHasher } from '@nestjs/authentication';
-import type { User } from '../users/user.entity.js';
-import type { UsersService } from '../users/users.service.js';
+import type { User } from '../../users/entities/user.entity.js';
+import type { UsersService } from '../../users/users.service.js';
 import { CredentialsService } from './credentials.service.js';
 
 describe('CredentialsService', () => {

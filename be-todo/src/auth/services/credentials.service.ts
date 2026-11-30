@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PasswordHasher } from '@nestjs/authentication';
-import { UsersService } from '../users/users.service.js';
-import type { User } from '../users/user.entity.js';
+import { UsersService } from '../../users/users.service.js';
+import type { User } from '../../users/entities/user.entity.js';
 
 @Injectable()
 export class CredentialsService {

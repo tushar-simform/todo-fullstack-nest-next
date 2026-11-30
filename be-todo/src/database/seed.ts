@@ -4,7 +4,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { IsNull, type Repository } from 'typeorm';
 import { AppModule } from '../app.module.js';
 import { SEED_USER_EMAILS, SEED_USER_PASSWORD } from '../constants/index.js';
-import { Todo } from '../todos/todo.entity.js';
+import { Todo } from '../todos/entities/todo.entity.js';
 import { UsersService } from '../users/users.service.js';
 
 /**

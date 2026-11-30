@@ -7,7 +7,7 @@ import {
   THROTTLE_SEND_CODE_ATTEMPTS,
   THROTTLE_SEND_CODE_WINDOW_MINUTES,
   THROTTLE_SEND_COOLDOWN_SECONDS,
-} from '../constants/index.js';
+} from '../../constants/index.js';
 import { accountEmail } from './account-email.js';
 
 /**

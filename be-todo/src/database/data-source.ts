@@ -5,6 +5,6 @@ export default new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
   uuidExtension: 'pgcrypto',
-  entities: [import.meta.dirname + '/**/*.entity.{js,ts}'],
+  entities: [import.meta.dirname + '/../**/*.entity.{js,ts}'],
   migrations: [import.meta.dirname + '/migrations/*.{js,ts}'],
 });

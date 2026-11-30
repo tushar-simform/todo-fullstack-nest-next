@@ -1,4 +1,4 @@
-import { MAIL_LOGO_CID } from '../constants/index.js';
+import { MAIL_LOGO_CID } from '../../constants/index.js';
 import { passwordResetEmail, verificationEmail } from './auth-emails.js';
 
 describe('auth emails', () => {

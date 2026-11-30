@@ -4,7 +4,7 @@ import {
   JwtBearerProvider,
   type JwtClaims,
 } from '@nestjs/authentication';
-import { toPublicUser, UsersService } from '../users/users.service.js';
+import { toPublicUser, UsersService } from '../../users/users.service.js';
 
 /** Authenticates `Authorization: Bearer <jwt>`; the user becomes `@CurrentUser()`. */
 @Injectable()

@@ -1,6 +1,6 @@
 import { InMemoryMailTransport, MailModule } from '@nestjs/mail';
 import { Test } from '@nestjs/testing';
-import { MAIL_LOGO_CID } from '../constants/index.js';
+import { MAIL_LOGO_CID } from '../../constants/index.js';
 import { AuthMailService } from './auth-mail.service.js';
 
 describe('AuthMailService (real Mailer, in-memory transport)', () => {

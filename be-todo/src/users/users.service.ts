@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from './user.entity.js';
+import { User } from './entities/user.entity.js';
 
 /** What the API may expose about a user (never the password hash). */
 export type PublicUser = Pick<User, 'id' | 'email'>;
