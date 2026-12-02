@@ -4,7 +4,6 @@ import { Card } from "@/components/ui/card";
 import { logoutAction } from "../actions";
 import { requireUser } from "../dal";
 
-/** Signed-in account card with a Log out button. Redirects to /login if not signed in. */
 export async function AccountSection() {
   const user = await requireUser();
 
@@ -17,6 +16,9 @@ export async function AccountSection() {
         <div className="min-w-0">
           <p className="text-sm text-muted">Signed in as</p>
           <p className="truncate font-semibold">{user.email}</p>
+          <p className="text-xs text-muted">
+            Reminder timezone: {user.timezone}
+          </p>
         </div>
       </div>
       <form action={logoutAction}>

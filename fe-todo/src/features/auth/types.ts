@@ -1,12 +1,8 @@
-export type AuthUser = { id: string; email: string };
+export type AuthUser = { id: string; email: string; /** IANA timezone used for reminder emails. */ timezone: string };
 
-/**
- * State returned by the auth Server Actions (used with useActionState).
- * React clears uncontrolled fields after each submit, so `email` (and `code`, when the
- * code was fine and only the password was wrong) is echoed back to keep what the user typed.
- */
+/** React clears uncontrolled fields after submit, so `email` (and `code`) are echoed back. */
 export type AuthFormState =
-  | { error?: string; notice?: string; email?: string; code?: string; /** Seconds before the next email may be requested. */ retryAfter?: number }
+  | { error?: string; notice?: string; email?: string; code?: string; retryAfter?: number }
   | undefined;
 
 export type LoginState = AuthFormState;

@@ -13,6 +13,7 @@ import {
   TODO_TITLE_MAX_LENGTH,
   WEEKDAY_PRESETS,
   WEEKDAYS,
+  type ReminderOption,
   type RepeatMode,
 } from "@/constants";
 import {
@@ -23,12 +24,13 @@ import {
   toTimeInput,
 } from "@/lib/date";
 import { isRecurring } from "../occurrences";
+import { ReminderField } from "@/features/reminders/components/reminder-field";
+import { availableReminderOptions } from "@/features/reminders/available-options";
 import { sameDays } from "../repeat";
 import { fieldErrors, todoFormSchema, type TodoFormErrors } from "../schema";
 import type { Todo, TodoInput } from "../types";
 
 type TodoFormProps = {
-  /** Present when editing; omitted when creating. */
   todo?: Todo;
   onSubmit: (input: TodoInput) => void;
   onCancel: () => void;
@@ -51,11 +53,9 @@ function initialSchedule(todo?: Todo) {
       time: todo.hasDueTime ? toTimeInput(due) : "",
     };
   }
-  // New todos are due today by default; the time stays optional.
   return { mode: "once" as RepeatMode, date: todo ? "" : today, time: "" };
 }
 
-/** Create / edit form: title, details, and a one-time or repeating schedule. */
 export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
   const id = useId();
   const initial = initialSchedule(todo);
@@ -65,14 +65,27 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
   const [date, setDate] = useState(initial.date);
   const [time, setTime] = useState(initial.time);
   const [days, setDays] = useState<number[]>(todo?.repeatDays ?? []);
+  const [remind, setRemind] = useState(Boolean(todo?.reminderOption));
+  const [reminder, setReminder] = useState<ReminderOption>(
+    todo?.reminderOption ?? "15m",
+  );
 
   const [errors, setErrors] = useState<TodoFormErrors>({});
 
   const repeating = mode === "repeat";
 
+  const reminderChoices = availableReminderOptions({
+    mode,
+    date,
+    time,
+    now: new Date(),
+  });
+  const selectedReminder = reminderChoices.includes(reminder)
+    ? reminder
+    : (reminderChoices[0] ?? null);
+
   function handleModeChange(next: RepeatMode) {
     setMode(next);
-    // A repeating todo always has a start date; default to today.
     if (next === "repeat" && !date) setDate(toDateInput(new Date()));
   }
 
@@ -110,16 +123,18 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
             dueAt: null,
             hasDueTime: false,
             repeatDays: [...days].sort((a, b) => a - b),
-            repeatTime: time || null,
+            repeatTime: time,
             repeatStartDate: date || toDateKey(new Date()),
+            reminderOption: remind ? selectedReminder : null,
           }
         : {
             ...base,
             dueAt: buildDueAt(date, time || null),
-            hasDueTime: Boolean(date && time),
+            hasDueTime: true,
             repeatDays: [],
             repeatTime: null,
             repeatStartDate: null,
+            reminderOption: remind ? selectedReminder : null,
           },
     );
   }
@@ -211,7 +226,7 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
             />
           </Field>
           <Field
-            label={repeating ? "Time of day (optional)" : "Time (optional)"}
+            label={repeating ? "Time of day" : "Time"}
             htmlFor={`${id}-time`}
             error={errors.time}
           >
@@ -219,9 +234,11 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
               id={`${id}-time`}
               type="time"
               value={time}
-              onChange={(e) => setTime(e.target.value)}
-              disabled={!date}
-              className="disabled:opacity-40"
+              onChange={(e) => {
+                setTime(e.target.value);
+                setErrors((current) => ({ ...current, time: undefined }));
+              }}
+              aria-invalid={Boolean(errors.time)}
             />
           </Field>
         </div>
@@ -240,10 +257,19 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
                 {label}
               </Chip>
             ))}
-            {time && <Chip onClick={() => setTime("")}>Clear time</Chip>}
           </div>
         )}
       </div>
+
+      <ReminderField
+        remind={remind}
+        onRemindChange={setRemind}
+        choices={reminderChoices}
+        selected={selectedReminder}
+        onSelect={setReminder}
+        repeating={repeating}
+        hasTime={Boolean(time)}
+      />
 
       <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="min-h-4 text-xs text-muted" aria-live="polite">

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   MESSAGES,
+  REMINDER_OPTIONS,
   TODO_DESCRIPTION_MAX_LENGTH,
   TODO_TITLE_MAX_LENGTH,
   type RepeatMode,
@@ -20,19 +21,26 @@ const descriptionSchema = z
   .trim()
   .max(TODO_DESCRIPTION_MAX_LENGTH, MESSAGES.descriptionTooLong);
 
+const reminderSchema = z.enum(
+  REMINDER_OPTIONS.map((o) => o.value) as [
+    (typeof REMINDER_OPTIONS)[number]["value"],
+    ...(typeof REMINDER_OPTIONS)[number]["value"][],
+  ],
+  { error: MESSAGES.reminderNotAllowed },
+);
+
 const weekdaySchema = z.number().int().min(0).max(6);
 
-/** What the create / edit form holds (raw input values). Date is required, time is optional. */
 export const todoFormSchema = z
   .object({
     title: titleSchema,
     description: descriptionSchema,
     mode: z.enum(["once", "repeat"] satisfies RepeatMode[]),
     date: z.string().regex(DATE_PATTERN, MESSAGES.dueDateRequired),
-    time: z.union([
-      z.literal(""),
-      z.string().regex(TIME_PATTERN, MESSAGES.invalidTime),
-    ]),
+    time: z
+      .string()
+      .min(1, MESSAGES.timeRequired)
+      .regex(TIME_PATTERN, MESSAGES.invalidTime),
     days: z.array(weekdaySchema),
   })
   .superRefine((form, ctx) => {
@@ -48,7 +56,6 @@ export const todoFormSchema = z
 export type TodoFormValues = z.input<typeof todoFormSchema>;
 export type TodoFormErrors = Partial<Record<keyof TodoFormValues, string>>;
 
-/** First error message per field, for showing under each input. */
 export function fieldErrors(error: z.ZodError): TodoFormErrors {
   const errors: TodoFormErrors = {};
   for (const issue of error.issues) {
@@ -58,7 +65,6 @@ export function fieldErrors(error: z.ZodError): TodoFormErrors {
   return errors;
 }
 
-/** What a Server Action accepts: either dated (one-time) or repeating on some weekdays. */
 export const todoInputSchema = z
   .object({
     title: titleSchema,
@@ -72,8 +78,15 @@ export const todoInputSchema = z
       .optional(),
     repeatTime: z.string().regex(TIME_PATTERN, MESSAGES.invalidTime).nullish(),
     repeatStartDate: z.string().regex(DATE_PATTERN).nullish(),
+    reminderOption: reminderSchema.nullish(),
   })
   .superRefine((input, ctx) => {
+    if (input.dueAt && !input.hasDueTime) {
+      ctx.addIssue({ code: "custom", message: MESSAGES.timeRequired, path: ["hasDueTime"] });
+    }
+    if (input.repeatDays?.length && !input.repeatTime) {
+      ctx.addIssue({ code: "custom", message: MESSAGES.timeRequired, path: ["repeatTime"] });
+    }
     if (!input.dueAt && !input.repeatDays?.length) {
       ctx.addIssue({
         code: "custom",

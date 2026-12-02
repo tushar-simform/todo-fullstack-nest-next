@@ -7,14 +7,12 @@ import { createTodo, patchTodo, removeTodo, setCompletion } from "./api";
 import { todoInputSchema } from "./schema";
 import type { ActionResult, TodoInput } from "./types";
 
-/** Run a mutation, then refresh the router so the page re-reads the list. */
 async function mutate(fn: () => Promise<void>): Promise<ActionResult> {
   try {
     await fn();
     refresh();
     return { ok: true };
   } catch (error) {
-    // Let redirect() (e.g. expired session -> /login) pass through.
     unstable_rethrow(error);
     return { ok: false, error: MESSAGES.genericError };
   }
@@ -38,13 +36,14 @@ export async function createTodoAction(
       }),
       ...(input.dueAt && {
         dueAt: input.dueAt,
-        hasDueTime: input.hasDueTime ?? false,
+        hasDueTime: true,
       }),
       ...(input.repeatDays?.length && {
         repeatDays: input.repeatDays,
         repeatTime: input.repeatTime ?? null,
         repeatStartDate: input.repeatStartDate ?? null,
       }),
+      reminderOption: input.reminderOption ?? null,
     }),
   );
 }
@@ -67,17 +66,17 @@ export async function updateTodoAction(
       title: input.title.trim(),
       description: input.description?.trim() || null,
       dueAt: input.dueAt ?? null,
-      hasDueTime: input.dueAt ? (input.hasDueTime ?? false) : false,
+      hasDueTime: Boolean(input.dueAt),
       repeatDays: input.repeatDays ?? [],
       repeatTime: input.repeatDays?.length ? (input.repeatTime ?? null) : null,
       repeatStartDate: input.repeatDays?.length
         ? (input.repeatStartDate ?? null)
         : null,
+      reminderOption: input.reminderOption ?? null,
     }),
   );
 }
 
-/** Complete / un-complete a single day of a repeating todo. */
 export async function toggleOccurrenceAction(
   id: string,
   dateKey: string,

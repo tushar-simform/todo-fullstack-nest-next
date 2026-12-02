@@ -1,12 +1,15 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Header } from "@/components/layout/header";
 import { PageContainer } from "@/components/layout/page-container";
+import { TimezoneSyncLoader } from "@/features/settings/timezone-sync-loader";
 
-/** Protected area (todos, settings). Access is enforced by proxy.ts and the data layer. */
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <Header />
+      <Suspense fallback={null}>
+        <TimezoneSyncLoader />
+      </Suspense>
       <PageContainer>{children}</PageContainer>
     </>
   );

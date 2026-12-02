@@ -4,13 +4,11 @@ import { ROUTES } from "./routes.constants";
 export const TODO_TITLE_MAX_LENGTH = 200;
 export const TODO_DESCRIPTION_MAX_LENGTH = 2000;
 
-/** Prefix for client-side ids of todos not yet saved. */
 export const TEMP_TODO_ID_PREFIX = "temp-";
 
 /** Keep in sync with --animate-item-out in globals.css. */
 export const TODO_EXIT_ANIMATION_MS = 220;
 
-/** How often relative due labels refresh. */
 export const NOW_TICK_MS = 30_000;
 
 export const TODO_DIALOG_TITLES = {
@@ -18,14 +16,12 @@ export const TODO_DIALOG_TITLES = {
   edit: "Edit todo",
 } as const;
 
-/** Quick-pick due dates in the todo dialog (offset in days from today). */
 export const TODO_QUICK_DATES = [
   { label: "Today", daysFromToday: 0 },
   { label: "Tomorrow", daysFromToday: 1 },
   { label: "Next week", daysFromToday: 7 },
 ] as const;
 
-/* ---------- Tabs / views ---------- */
 
 export const TODO_TABS: { view: TodoView; label: string; href: string }[] = [
   { view: "today", label: "Today", href: ROUTES.today },
@@ -69,7 +65,6 @@ export const TODO_EMPTY_COPY: Record<
   },
 };
 
-/* ---------- Recurrence ---------- */
 
 export type RepeatMode = "once" | "repeat";
 
@@ -95,20 +90,15 @@ export const WEEKDAY_PRESETS = [
   { label: "Weekends", days: [0, 6] },
 ] as const;
 
-/** Missed occurrences of repeating todos older than this are not listed as Due. */
 export const RECURRING_LOOKBACK_DAYS = 7;
-/** How far ahead repeating todos are listed under Upcoming. */
 export const RECURRING_LOOKAHEAD_DAYS = 14;
 
-/* ---------- Search & pagination ---------- */
 
 export const TODO_PAGE_SIZE_OPTIONS = [5, 10, 20, 50] as const;
-/** The pager only appears when a list has more todos than this. */
 export const TODO_PAGINATION_MIN_TOTAL = 5;
 export const TODO_DEFAULT_PAGE_SIZE = TODO_PAGE_SIZE_OPTIONS[0];
 /** Mirrors the API limit on `search`. */
 export const TODO_SEARCH_MAX_LENGTH = 100;
-/** Wait for typing to pause before asking the API. */
 export const TODO_SEARCH_DEBOUNCE_MS = 300;
 export const TODO_SEARCH_PLACEHOLDER = "Search todos...";
 export const TODO_SEARCH_EMPTY_COPY = {

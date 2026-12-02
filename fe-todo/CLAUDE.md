@@ -28,12 +28,17 @@ npm run lint    # eslint
 
 ## Todos domain model
 
-- **One-time todo:** `dueAt` (UTC ISO, nullable) + `hasDueTime` (false = date-only, due by end of that local day).
-- **Repeating todo:** one row with `repeatDays` (0 = Sun ... 6 = Sat), optional `repeatTime` (`HH:mm`, local) and `repeatStartDate`. Each completed day is a row in the backend's `todo_completions`, returned as `completedDates` (`YYYY-MM-DD`). Completing Monday never completes Wednesday.
+- **One-time todo:** `dueAt` (UTC ISO, nullable) + `hasDueTime`. The form now requires a time, so new/edited todos always have `hasDueTime: true`; false (date-only, due by end of that local day) only exists on old todos.
+- **Repeating todo:** one row with `repeatDays` (0 = Sun ... 6 = Sat), `repeatTime` (`HH:mm`, local; required by the form) and `repeatStartDate`. Each completed day is a row in the backend's `todo_completions`, returned as `completedDates` (`YYYY-MM-DD`). Completing Monday never completes Wednesday.
 - **Occurrence** (`features/todos/types.ts`): one displayable instance (a one-time todo, or one day of a repeating one). `features/todos/occurrences.ts` (`selectOccurrences`) derives every tab from the todo list; keep that logic pure and in that file.
 - **Tabs / routes** (`app/(todos)/`): `/today`, `/all`, `/due`, `/upcoming`, `/done` (`/` redirects to `/today`). The shared layout fetches once and `TodosProvider` holds optimistic state + the create/edit dialog for all tabs. Due = open occurrences whose time has passed (repeating: last `RECURRING_LOOKBACK_DAYS`); Upcoming looks `RECURRING_LOOKAHEAD_DAYS` ahead.
 - **All tab = server-side search + pagination** (`all/page.tsx` -> `getTodoPage` -> `GET /todos/page`, state in the URL `?q=&page=&limit=`, parsed by `list-query.ts`); `AllTodosView` overlays the provider's optimistic todos on the page. The other tabs search/paginate client-side (`list-controls.ts`) because they are derived from the full list.
 - Timezone: dates/times are interpreted in the browser's timezone (single-user app). Repeat times are stored as local wall-clock time, not UTC.
+
+## Email reminders
+
+- `reminderOption` (`15m` | `1h` | `morning` = 9 AM, or null) on each todo. Reminder code is its own feature, `features/reminders/` (`available-options.ts`, `components/reminder-field.tsx`, `components/reminder-badge.tsx`; constants in `constants/reminder.constants.ts`); `todo-form.tsx` uses it. The form has a "Remind me by email" toggle; `availableReminderOptions` offers only options that fit the chosen time (e.g. 8 AM has no "morning"; a past reminder moment is not offered). It mirrors be-todo's `reminder-time.ts`, which enforces the same rules: keep them in sync. `ReminderBadge` marks todos that have one.
+- The browser timezone is saved on the account by `TimezoneSync` (app layout, `features/settings/`) through `saveTimezoneAction` -> `PATCH /users/me`; Settings shows it read-only. The API needs it to place "9 AM" and repeating times.
 
 ## Authentication
 

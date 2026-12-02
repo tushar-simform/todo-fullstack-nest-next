@@ -27,6 +27,7 @@ export function createTempTodo(input: TodoInput): Todo {
     repeatDays: input.repeatDays ?? [],
     repeatTime: input.repeatTime ?? null,
     repeatStartDate: input.repeatStartDate ?? null,
+    reminderOption: input.reminderOption ?? null,
     completedDates: [],
     createdAt: now,
     updatedAt: now,
@@ -64,6 +65,7 @@ export function todosReducer(todos: Todo[], action: OptimisticAction): Todo[] {
               repeatDays: action.input.repeatDays ?? [],
               repeatTime: action.input.repeatTime ?? null,
               repeatStartDate: action.input.repeatStartDate ?? null,
+              reminderOption: action.input.reminderOption ?? null,
             }
           : t,
       );

@@ -3,16 +3,12 @@ import { API_PATHS } from "@/constants";
 import { apiRequest as request } from "@/lib/api/client";
 import type { Todo, TodoInput, TodoListQuery, TodoPage } from "./types";
 
-/**
- * Intentionally uncached: the list changes often and must never be baked into
- * the build. It is read inside <Suspense>, so it streams in at request time.
- */
+/** Intentionally uncached (changes often); read inside <Suspense> so it streams at request time. */
 export async function getTodos(): Promise<Todo[]> {
   const res = await request(API_PATHS.todos);
   return res.json();
 }
 
-/** One searched + paginated page of todos, newest first (uncached, like `getTodos`). */
 export async function getTodoPage({
   search,
   page,
@@ -47,6 +43,7 @@ export async function patchTodo(
       | "repeatDays"
       | "repeatTime"
       | "repeatStartDate"
+      | "reminderOption"
     >
   >,
 ) {
@@ -56,7 +53,6 @@ export async function patchTodo(
   });
 }
 
-/** Mark one day of a repeating todo done (`true`) or not done (`false`). */
 export async function setCompletion(
   id: string,
   dateKey: string,

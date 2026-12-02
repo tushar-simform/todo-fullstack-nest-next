@@ -16,6 +16,7 @@ import type { Occurrence, Todo } from "../types";
 import { DueBadge } from "./due-badge";
 import { ConfirmDialog } from "./confirm-dialog";
 import { RepeatBadge } from "./repeat-badge";
+import { ReminderBadge } from "@/features/reminders/components/reminder-badge";
 
 type TodoItemProps = {
   occurrence: Occurrence;
@@ -89,6 +90,7 @@ export function TodoItem({
             completed={isCompleted}
           />
           {repeating && <RepeatBadge days={todo.repeatDays} />}
+          {todo.reminderOption && <ReminderBadge option={todo.reminderOption} />}
         </div>
       </div>
 

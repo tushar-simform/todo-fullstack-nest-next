@@ -15,7 +15,6 @@ export const ROUTES = {
   settings: "/settings",
 } as const;
 
-/** be-todo API paths (relative to API_URL). */
 export const API_PATHS = {
   login: "/auth/login",
   register: "/auth/register",
@@ -24,13 +23,13 @@ export const API_PATHS = {
   forgotPassword: "/auth/forgot-password",
   resetPassword: "/auth/reset-password",
   me: "/auth/me",
+  usersMe: "/users/me",
   todos: "/todos",
   todosPage: "/todos/page",
   todo: (id: string) => `/todos/${encodeURIComponent(id)}`,
   completion: (id: string, date: string) => `/todos/${encodeURIComponent(id)}/completions/${encodeURIComponent(date)}`,
 } as const;
 
-/** Reachable without signing in. Everything else is protected by `proxy.ts`. */
 export const PUBLIC_ROUTES: string[] = [
   ROUTES.home,
   ROUTES.login,

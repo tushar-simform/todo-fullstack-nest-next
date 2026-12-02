@@ -22,6 +22,8 @@ export const MESSAGES = {
   rateLimited: (wait: string) => `You've reached the limit. Please try again in ${wait}.`,
   dueDateRequired: "Choose a due date.",
   invalidTime: "Enter a valid time.",
+  timeRequired: "Choose a time.",
+  reminderNotAllowed: "That reminder doesn't fit this time. Pick another.",
   invalidRepeat: "Choose at least one weekday for a repeating todo.",
   invalidDueDate: "Please choose a valid due date.",
   loadTodosFailedTitle: "Couldn't load your todos",
