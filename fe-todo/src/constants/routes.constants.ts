@@ -11,7 +11,6 @@ export const ROUTES = {
   due: "/due",
   upcoming: "/upcoming",
   done: "/done",
-  progress: "/progress",
   settings: "/settings",
 } as const;
 

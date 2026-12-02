@@ -100,9 +100,6 @@ export const MailIcon = (p: IconProps) => (
   <Icon {...p}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></Icon>
 );
 
-export const ChartIcon = (p: IconProps) => (
-  <Icon {...p}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></Icon>
-);
 export const SearchIcon = (p: IconProps) => (
   <Icon {...p}><path d="m21 21-4.3-4.3M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" /></Icon>
 );

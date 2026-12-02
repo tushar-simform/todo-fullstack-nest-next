@@ -2,13 +2,11 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { ROUTES } from "@/constants";
 import { hasActiveSession } from "@/lib/auth/session";
 import { ProfileMenuLink } from "./profile-link";
-import { ProgressNavLink } from "./progress-link";
 
 export async function HeaderActions() {
   const signedIn = await hasActiveSession();
   return signedIn ? (
     <div className="flex items-center gap-1 sm:gap-2">
-      <ProgressNavLink />
       <ProfileMenuLink />
     </div>
   ) : (

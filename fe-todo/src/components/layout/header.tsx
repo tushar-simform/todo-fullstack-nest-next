@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { ABOUT_COPY, ROUTES } from "@/constants";
 import { cn } from "@/lib/cn";
 import { HeaderActions } from "./header-actions";
 import { LogoLink, LogoLinkFallback } from "./logo-link";
@@ -19,14 +17,7 @@ export function Header({ size = "narrow" }: HeaderProps) {
         <Suspense fallback={<LogoLinkFallback />}>
           <LogoLink />
         </Suspense>
-        <nav className="ml-auto mr-3 sm:mr-4">
-          <Link
-            href={ROUTES.about}
-            className="rounded-lg px-2 py-2 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
-          >
-            {ABOUT_COPY.navLabel}
-          </Link>
-        </nav>
+        <div className="ml-auto" />
         <Suspense fallback={<div className="h-9 w-28" />}>
           <HeaderActions />
         </Suspense>
