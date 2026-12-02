@@ -1,4 +1,3 @@
-/** Decorative animated aurora behind the app. Purely visual. */
 export function Background() {
   return (
     <div

@@ -1,7 +1,4 @@
-/**
- * Development seed accounts (`npm run seed`). Never ship real credentials here:
- * change or remove these before deploying anywhere public.
- */
+/** Dev seed accounts only: change or remove before deploying anywhere public. */
 export const SEED_USER_EMAILS = [
   'hello.tushar@gmail.com',
   'hello.latika@gmail.com',

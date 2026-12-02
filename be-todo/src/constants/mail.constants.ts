@@ -1,5 +1,4 @@
 export const MAIL_TRANSPORT = {
-  /** Prints mails in the server log; sends nothing. For development. */
   log: 'log',
   smtp: 'smtp',
 } as const;
@@ -11,7 +10,7 @@ export const MAIL_APP_NAME = 'TushDo';
 /** Content-ID the layout's <img> uses to point at the attached logo. */
 export const MAIL_LOGO_CID = 'logo@tushdo';
 
-/** Brand colours, matching the app theme and logo. Emails can't use CSS variables, so they are literals. */
+/** Brand colours (match the app theme); emails can't use CSS variables. */
 export const MAIL_BRAND = {
   navy: '#0f1b2d',
   teal: '#19b5a8',

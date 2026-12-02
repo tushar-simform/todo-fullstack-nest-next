@@ -11,9 +11,8 @@ import {
 export const MAIL_LOGO_PATH = join(import.meta.dirname, 'assets/logo.png');
 
 /**
- * The logo as an inline attachment: mail clients can't reach `localhost`, so the
- * image travels inside the message and the layout points at it by `cid:`.
- * Attach this to every mail that uses `emailLayout`, or the header image breaks.
+ * Inline logo attachment: mail clients can't reach `localhost`, so the layout points
+ * at it by `cid:`. Attach it to every mail that uses `emailLayout`, or the header breaks.
  */
 export const MAIL_LOGO_ATTACHMENT: MailAttachmentInput = {
   cid: MAIL_LOGO_CID,
@@ -26,15 +25,13 @@ const LOGO_WIDTH = 220;
 const LOGO_HEIGHT = 67;
 
 type EmailLayoutOptions = {
-  /** Grey preview text shown next to the subject in the inbox list. */
   preheader: string;
   children: SafeHtml;
 };
 
 /**
- * Shared look of every email: white header with the full logo (its dark
- * wordmark needs a light background), teal accent line, white card, quiet
- * footer. Table-based with inline styles, because mail clients ignore most CSS.
+ * Shared look of every email. Table-based with inline styles, because mail clients
+ * ignore most CSS; the header is white because the dark wordmark needs it.
  */
 export function emailLayout({
   preheader,

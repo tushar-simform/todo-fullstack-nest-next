@@ -8,7 +8,6 @@ import { resendCodeAction, verifyEmailAction } from "../actions";
 import { CodeField } from "./code-field";
 import { ResendCode } from "./resend-code";
 
-/** Enter the emailed code; below it, a separate form asks for a new one. */
 export function VerifyEmailForm({ email, next }: { email: string; next?: string }) {
   const [state, formAction, pending] = useActionState(verifyEmailAction, undefined);
 

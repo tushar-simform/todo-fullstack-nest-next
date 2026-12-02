@@ -16,7 +16,6 @@ async function RegisterContent({ searchParams }: { searchParams: Promise<{ [key:
   const params = await searchParams;
   const next = safeRedirectPath(firstParam(params[LOGIN_NEXT_PARAM])) ?? undefined;
 
-  // Already signed in (verified by the API)? No need to sign up again.
   if (await getCurrentUser()) redirect(next ?? ROUTES.today);
 
   return <RegisterForm next={next} />;

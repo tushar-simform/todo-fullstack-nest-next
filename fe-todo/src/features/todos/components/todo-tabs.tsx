@@ -8,7 +8,6 @@ import { selectCounts } from "../occurrences";
 import { useNow } from "../use-now";
 import { useTodos } from "./todos-provider";
 
-/** Today / All / Due / Upcoming / Done, with live count badges. */
 export function TodoTabs() {
   const pathname = usePathname();
   const { todos } = useTodos();

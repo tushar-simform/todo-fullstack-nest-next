@@ -7,10 +7,8 @@ import {
 } from './auth-emails.js';
 
 /**
- * Sends the auth emails (see `auth-emails.ts` for their content). Delivery is
- * fire-and-forget: the request must not wait for the mail server, or response
- * time would reveal whether an account exists. Failures are logged (the user
- * can ask for a new code).
+ * Delivery is fire-and-forget: waiting on the mail server would let response time
+ * reveal whether an account exists. Failures are logged (the user can ask again).
  */
 @Injectable()
 export class AuthMailService {

@@ -2,7 +2,6 @@ import { Card } from "@/components/ui/card";
 import { POINTS_PER_PERFECT_DAY, POINTS_PER_TODO, STREAK_COPY } from "@/constants";
 import type { ProgressStats } from "../stats";
 
-/** Encouraging message, motivation points and the current streak. */
 export function MotivationCard({ stats }: { stats: ProgressStats }) {
   const { motivation, points, streak, completed, perfectDays } = stats;
 

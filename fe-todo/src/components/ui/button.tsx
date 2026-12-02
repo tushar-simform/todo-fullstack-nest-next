@@ -19,7 +19,6 @@ const sizes: Record<Size, string> = {
   md: "h-11 gap-2 px-5 text-sm font-medium",
 };
 
-/** Shared look for <Button> and <ButtonLink>. */
 export function buttonClasses(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
     "inline-flex items-center justify-center whitespace-nowrap rounded-xl font-medium transition-all duration-200",

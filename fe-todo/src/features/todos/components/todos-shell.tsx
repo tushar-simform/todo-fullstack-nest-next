@@ -3,7 +3,6 @@ import { getTodos } from "../api";
 import { TodoTabs } from "./todo-tabs";
 import { TodosProvider } from "./todos-provider";
 
-/** Server Component: loads todos once for every tab and shares them via context. */
 export async function TodosShell({ children }: { children: ReactNode }) {
   const todos = await getTodos();
   // Newest first. Sorted here so the client never re-sorts on every render.

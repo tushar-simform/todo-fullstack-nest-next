@@ -18,7 +18,6 @@ function Legend() {
   );
 }
 
-/** One column per day (or month): the grey bar is what was planned, the gradient fill what got done. */
 export function ProgressChart({ buckets }: { buckets: ProgressBucket[] }) {
   const max = Math.max(1, ...buckets.map((b) => b.planned));
   const labelStep = buckets.length > CHART_LABEL_STEP_THRESHOLD ? CHART_LABEL_STEP_DAYS : 1;

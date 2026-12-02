@@ -10,7 +10,6 @@ import { firstParam } from "@/lib/auth/redirect";
 
 export const metadata: Metadata = { title: "Reset password" };
 
-/** Needs `?email=` (set by the forgot-password step). */
 async function ResetContent({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const email = firstParam((await searchParams)[EMAIL_PARAM]) ?? "";
   if (!EMAIL_PATTERN.test(email)) redirect(ROUTES.forgotPassword);

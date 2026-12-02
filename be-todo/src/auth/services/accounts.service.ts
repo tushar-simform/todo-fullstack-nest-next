@@ -16,7 +16,6 @@ import { UsersService } from '../../users/users.service.js';
 import { AuthCodesService } from './auth-codes.service.js';
 import { AuthMailService } from '../mail/auth-mail.service.js';
 
-/** Sign-up, email verification and password reset. */
 @Injectable()
 export class AccountsService {
   constructor(
@@ -27,11 +26,9 @@ export class AccountsService {
   ) {}
 
   /**
-   * Creates an unverified account and emails its verification code. An email
-   * that is registered but never verified is taken over (new password, new
-   * code): its owner was never proven, and the code still goes to the real
-   * mailbox, so nobody gains access to someone else's address this way.
-   * Throws 409 when the email belongs to a verified account.
+   * An email registered but never verified is taken over (new password and code): its
+   * owner was never proven and the code goes to the real mailbox, so no one gains
+   * access to another's address. Throws 409 for a verified account.
    */
   async register(email: string, password: string): Promise<User> {
     const passwordHash = await this.passwordHasher.hash(password);
@@ -51,7 +48,6 @@ export class AccountsService {
     return user;
   }
 
-  /** Checks the emailed code and verifies the account. 400 for any bad code. */
   async verifyEmail(email: string, code: string): Promise<User> {
     const user = await this.users.findByEmail(email);
     if (
@@ -66,7 +62,6 @@ export class AccountsService {
     return this.users.markEmailVerified(user);
   }
 
-  /** Sends a fresh code to an unverified account. Silent for any other email. */
   async resendVerification(email: string): Promise<void> {
     const user = await this.users.findByEmail(email);
     if (user && !user.emailVerifiedAt)
@@ -79,10 +74,7 @@ export class AccountsService {
     if (user) await this.sendCode(user, AUTH_CODE_PURPOSE.passwordReset);
   }
 
-  /**
-   * Sets a new password with the emailed code. The code proves the mailbox, so
-   * an unverified account becomes verified too. 400 for any bad code.
-   */
+  /** The code proves the mailbox, so an unverified account becomes verified too. 400 for any bad code. */
   async resetPassword(
     email: string,
     code: string,

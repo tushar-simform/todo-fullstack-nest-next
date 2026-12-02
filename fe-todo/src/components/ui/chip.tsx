@@ -3,7 +3,6 @@ import { cn } from "@/lib/cn";
 
 type ChipProps = ComponentProps<"button"> & { active?: boolean };
 
-/** Small pill button for quick choices (quick dates, weekday toggles...). */
 export function Chip({ active = false, className, type = "button", ...props }: ChipProps) {
   return (
     <button

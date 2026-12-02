@@ -10,10 +10,7 @@ type RawParams = Record<string, string | string[] | undefined>;
 const first = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 
-/**
- * Reads `?q=&page=&limit=` defensively: anything invalid falls back to a default,
- * so a hand-edited URL can never make the API reject the request.
- */
+/** Invalid values fall back to defaults so a hand-edited URL can't make the API reject the request. */
 export function parseListQuery(params: RawParams): TodoListQuery {
   const page = Number(first(params.page));
   const limit = Number(first(params.limit));
@@ -26,7 +23,6 @@ export function parseListQuery(params: RawParams): TodoListQuery {
   };
 }
 
-/** URL for a list query; defaults are omitted to keep links short. */
 export function buildListHref(
   pathname: string,
   { search, page, limit }: TodoListQuery,

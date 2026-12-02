@@ -3,11 +3,7 @@
 import { useEffect, useRef } from "react";
 import { clearDeadSessionAction } from "../actions";
 
-/**
- * Rendered by the login page when it was reached because the session expired
- * (and the API confirmed nobody is signed in): removes the dead cookie, so the
- * header stops showing a signed-in state. Renders nothing.
- */
+/** Removes the dead cookie after an expired session so the header stops showing signed-in state. */
 export function ClearDeadSession() {
   const done = useRef(false);
 

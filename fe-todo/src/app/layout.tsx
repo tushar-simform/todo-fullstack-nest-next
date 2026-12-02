@@ -25,7 +25,6 @@ export const metadata: Metadata = {
     template: `%s · ${APP_NAME}`,
   },
   description: APP_DESCRIPTION,
-  // The preview image comes from app/opengraph-image.png and app/twitter-image.png.
   openGraph: {
     type: "website",
     siteName: APP_NAME,

@@ -3,7 +3,6 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { LANDING_COPY, ROUTES } from "@/constants";
 import { hasActiveSession } from "@/lib/auth/session";
 
-/** Primary call to action: "Create account" + "Log in", or "Open my todos" when signed in. */
 export async function LandingCta() {
   const signedIn = await hasActiveSession();
   if (signedIn) {
@@ -17,7 +16,6 @@ export async function LandingCta() {
   return <LandingCtaFallback />;
 }
 
-/** Signed-out buttons; also the static fallback while the session cookie is read. */
 export function LandingCtaFallback() {
   return (
     <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">

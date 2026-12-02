@@ -77,7 +77,6 @@ export class AuthController {
     return { ...token, user: toPublicUser(user) };
   }
 
-  /** Creates an unverified account and emails a code; sign-in happens at verify-email. */
   @Public()
   @Post(REGISTER_ROUTE)
   @ThrottleEmailSends()
@@ -86,7 +85,6 @@ export class AuthController {
     return { email: user.email };
   }
 
-  /** Checks the emailed code, verifies the account and signs it in. */
   @Public()
   @Post(VERIFY_EMAIL_ROUTE)
   @HttpCode(200)
@@ -127,7 +125,6 @@ export class AuthController {
     await this.accounts.resetPassword(body.email, body.code, body.password);
   }
 
-  /** Who is the caller? Used by the frontend to validate a session. */
   @Get(ME_ROUTE)
   me(@CurrentUser() user: PublicUser): PublicUser {
     return user;

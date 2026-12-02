@@ -3,7 +3,6 @@ import { PageHeader } from "@/components/ui/page-header";
 import { TodosShell } from "@/features/todos/components/todos-shell";
 import { TodosSkeleton } from "@/features/todos/components/todos-skeleton";
 
-/** Shared by Today / All / Due / Upcoming / Done: one fetch, one state. */
 export default function TodosLayout({ children }: { children: ReactNode }) {
   return (
     <>

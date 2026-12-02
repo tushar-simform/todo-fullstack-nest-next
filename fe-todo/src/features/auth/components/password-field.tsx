@@ -14,12 +14,10 @@ type PasswordFieldProps = {
   name?: string;
   hint?: string;
   invalid?: boolean;
-  /** Set on sign-up and reset forms to enforce the minimum length in the browser. */
   minLength?: number;
   autoFocus?: boolean;
 };
 
-/** Password input with a show/hide toggle. Each instance toggles on its own. */
 export function PasswordField({ id, label, name = "password", hint, invalid, ...input }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
 

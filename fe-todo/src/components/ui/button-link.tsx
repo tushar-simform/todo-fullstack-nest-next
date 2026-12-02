@@ -7,7 +7,6 @@ type ButtonLinkProps = ComponentProps<typeof Link> & {
   size?: "sm" | "md";
 };
 
-/** A next/link that looks like a <Button>. */
 export function ButtonLink({ variant, size, className, ...props }: ButtonLinkProps) {
   return <Link className={buttonClasses(variant, size, className)} {...props} />;
 }

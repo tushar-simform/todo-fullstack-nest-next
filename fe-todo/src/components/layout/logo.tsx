@@ -4,11 +4,6 @@ import mark from "@/assets/logo-mark.png";
 import wordmark from "@/assets/logo-wordmark.png";
 import wordmarkDark from "@/assets/logo-wordmark-dark.png";
 
-/**
- * Brand logo. Phones get the compact mark (saves room for the nav); `sm` and
- * up get the full wordmark. The wordmark's dark ink would vanish on the dark
- * theme, so there is a light-ink variant swapped in by the theme (`dark:`).
- */
 export function Logo() {
   return (
     <span className="flex items-center">

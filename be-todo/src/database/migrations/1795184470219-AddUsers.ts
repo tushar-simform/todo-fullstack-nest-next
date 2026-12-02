@@ -1,9 +1,8 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * Adds users and makes todos belong to a user. `todos.user_id` stays nullable
- * for now: existing rows are adopted by `npm run seed`; a later migration
- * should make it NOT NULL once every row has an owner.
+ * `todos.user_id` stays nullable: existing rows are adopted by `npm run seed`; make it
+ * NOT NULL in a later migration once every row has an owner.
  */
 export class AddUsers1795184470219 implements MigrationInterface {
   name = 'AddUsers1795184470219';

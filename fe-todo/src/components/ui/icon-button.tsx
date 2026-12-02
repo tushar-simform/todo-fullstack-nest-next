@@ -2,7 +2,6 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 type IconButtonProps = ComponentProps<"button"> & {
-  /** Required: icon-only buttons need an accessible name. */
   label: string;
   tone?: "default" | "danger";
 };

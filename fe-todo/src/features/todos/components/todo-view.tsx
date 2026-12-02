@@ -13,7 +13,6 @@ import { TodoToolbar } from "./todo-toolbar";
 import { useTodos } from "./todos-provider";
 import { TodosSkeleton } from "./todos-skeleton";
 
-/** Group occurrences by calendar day, keeping order. */
 function groupByDay(items: Occurrence[]) {
   const groups = new Map<string, Occurrence[]>();
   for (const item of items) {
@@ -23,7 +22,6 @@ function groupByDay(items: Occurrence[]) {
   return [...groups];
 }
 
-/** One tab's content, derived from the shared todo list. */
 export function TodoView({ view }: { view: TodoView }) {
   const { todos, toggle, remove, openEdit } = useTodos();
   const now = useNow();
@@ -34,7 +32,6 @@ export function TodoView({ view }: { view: TodoView }) {
   const items = selectOccurrences(view, todos, current);
   const isSearching = controls.query.trim() !== "";
 
-  // Search first, then paginate, so page counts always reflect the matches.
   const page = paginate(
     filterBySearch(items, controls.query),
     controls.page,

@@ -10,7 +10,6 @@ import type { Occurrence, Todo, TodoView } from "./types";
 
 export const isRecurring = (todo: Todo) => todo.repeatDays.length > 0;
 
-/* ---------- building occurrences ---------- */
 
 function occursOn(todo: Todo, day: Date): boolean {
   if (!todo.repeatDays.includes(day.getDay())) return false;
@@ -46,7 +45,6 @@ function onceOccurrence(todo: Todo): Occurrence {
   };
 }
 
-/** Occurrences of a repeating todo on each day in [from, to] (inclusive). */
 function repeatBetween(todo: Todo, from: Date, to: Date): Occurrence[] {
   const result: Occurrence[] = [];
   for (let day = from; day <= to; day = addDays(day, 1)) {
@@ -55,7 +53,6 @@ function repeatBetween(todo: Todo, from: Date, to: Date): Occurrence[] {
   return result;
 }
 
-/** The occurrence a todo shows as in "All": today's, else its next one. */
 function currentOccurrence(todo: Todo, today: Date): Occurrence {
   if (!isRecurring(todo)) return onceOccurrence(todo);
   const startKey = todo.repeatStartDate;
@@ -64,7 +61,6 @@ function currentOccurrence(todo: Todo, today: Date): Occurrence {
   return repeatBetween(todo, from, addDays(from, 6))[0] ?? onceOccurrence(todo);
 }
 
-/* ---------- views ---------- */
 
 const byDueAt = (a: Occurrence, b: Occurrence) =>
   (a.dueAt?.getTime() ?? 0) - (b.dueAt?.getTime() ?? 0);
@@ -126,7 +122,6 @@ export function selectOccurrences(
   }
 }
 
-/** Every dated occurrence whose day falls in [from, to] (inclusive); undated todos are skipped. */
 export function selectOccurrencesBetween(
   todos: Todo[],
   from: Date,
@@ -144,7 +139,6 @@ export function selectOccurrencesBetween(
   );
 }
 
-/** Counts for the tab badges. */
 export function selectCounts(todos: Todo[], now: Date) {
   return {
     today: selectOccurrences("today", todos, now).filter((o) => !o.isCompleted)

@@ -13,18 +13,14 @@ export const PROGRESS_NAV_LABEL = "Progress";
 export const PROGRESS_TITLE = "My Progress";
 export const PROGRESS_SUBTITLE = "What you planned, what you finished, and how far you've come.";
 
-/** Motivation points: each finished todo, plus a bonus for a day where everything planned got done. */
 export const POINTS_PER_TODO = 10;
 export const POINTS_PER_PERFECT_DAY = 25;
 
-/** How far back the streak looks. */
 export const STREAK_LOOKBACK_DAYS = 90;
 
-/** Day-by-day charts label every Nth bar once there are many (a month). */
 export const CHART_LABEL_STEP_DAYS = 5;
 export const CHART_LABEL_STEP_THRESHOLD = 14;
 
-/** Highest `minRate` (percent of planned todos finished) the user has reached wins. */
 export const MOTIVATION_TIERS = [
   { minRate: 100, emoji: "🏆", title: "Perfect run!", message: "Everything you planned is done. Treat yourself, you earned it." },
   { minRate: 75, emoji: "🔥", title: "You're on fire!", message: "Most of your plan is done. Finish strong." },

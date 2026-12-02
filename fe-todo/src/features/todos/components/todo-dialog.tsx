@@ -14,7 +14,6 @@ type TodoDialogProps = {
   onSubmit: (input: TodoInput) => void;
 };
 
-/** One dialog for both creating and editing a todo. */
 export function TodoDialog({ editor, onClose, onSubmit }: TodoDialogProps) {
   const mode = editor?.mode ?? "create";
   return (

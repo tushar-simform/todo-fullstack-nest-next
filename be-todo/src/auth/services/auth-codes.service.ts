@@ -14,18 +14,13 @@ import { AuthCode } from '../entities/auth-code.entity.js';
 const MS_PER_SECOND = 1000;
 const MS_PER_MINUTE = 60 * MS_PER_SECOND;
 
-/** Creates and checks the one-time codes that are sent by email. */
 @Injectable()
 export class AuthCodesService {
   constructor(
     @InjectRepository(AuthCode) private readonly codes: Repository<AuthCode>,
   ) {}
 
-  /**
-   * Replaces the user's code for `purpose` and returns the new plain code, or
-   * `null` when one was issued less than the cooldown ago (that one is still
-   * valid, so nothing more needs to be sent).
-   */
+  /** Replaces the user's code and returns it, or `null` if one was issued within the cooldown (still valid). */
   async issue(
     userId: string,
     purpose: AuthCodePurpose,
@@ -57,11 +52,7 @@ export class AuthCodesService {
     return code;
   }
 
-  /**
-   * True when `code` is the user's current, unexpired code. A correct code is
-   * single-use. Wrong guesses are counted, and the code is deleted after too
-   * many, so it can't be brute-forced.
-   */
+  /** A correct code is single-use; wrong guesses are counted and the code is deleted after too many (anti brute-force). */
   async consume(
     userId: string,
     purpose: AuthCodePurpose,

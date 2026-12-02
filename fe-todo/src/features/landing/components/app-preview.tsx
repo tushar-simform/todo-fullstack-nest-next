@@ -8,7 +8,6 @@ const SAMPLE = [
   { title: "Book dentist appointment", meta: "Done", done: true, repeat: false },
 ];
 
-/** Decorative, static preview of the app. Not interactive. */
 export function AppPreview() {
   return (
     <Card

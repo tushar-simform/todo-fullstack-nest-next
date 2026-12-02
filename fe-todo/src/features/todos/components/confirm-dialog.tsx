@@ -13,7 +13,6 @@ type ConfirmDialogProps = {
   onClose: () => void;
 };
 
-/** Small yes/no confirmation built on the shared Dialog. */
 export function ConfirmDialog({
   open,
   title,

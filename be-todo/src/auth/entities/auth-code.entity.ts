@@ -13,7 +13,6 @@ export class AuthCode {
   @Column({ name: 'user_id', type: 'uuid' })
   userId: string;
 
-  /** See AUTH_CODE_PURPOSE. */
   @Column({ type: 'varchar', length: 32 })
   purpose: string;
 

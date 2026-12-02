@@ -16,10 +16,6 @@ import {
 import { isRecurring } from "./occurrences";
 import type { ActionResult, Occurrence, Todo, TodoInput } from "./types";
 
-/**
- * Optimistic todo mutations. The UI updates immediately; React rolls back
- * automatically when the Server Action fails and `error` is set.
- */
 export function useTodoActions(todos: Todo[]) {
   const [optimisticTodos, dispatch] = useOptimistic(todos, todosReducer);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +41,6 @@ export function useTodoActions(todos: Todo[]) {
       mutate({ type: "add", todo: createTempTodo(input) }, () =>
         createTodoAction(input),
       ),
-    /** Complete / un-complete one occurrence (a single day for repeating todos). */
     toggle: ({ todo, dateKey }: Occurrence, isCompleted: boolean) => {
       if (isRecurring(todo) && dateKey) {
         mutate(

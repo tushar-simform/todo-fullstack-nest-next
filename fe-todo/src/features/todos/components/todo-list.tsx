@@ -6,7 +6,6 @@ import { TodoItem } from "./todo-item";
 
 type TodoListProps = {
   occurrences: Occurrence[];
-  /** Shown when `occurrences` is empty. */
   empty: { title: string; description: string };
   onToggle: (occurrence: Occurrence, isCompleted: boolean) => void;
   onEdit: (todo: Todo) => void;

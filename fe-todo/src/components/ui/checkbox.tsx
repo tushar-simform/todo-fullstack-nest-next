@@ -8,7 +8,6 @@ type CheckboxProps = {
   disabled?: boolean;
 };
 
-/** Round animated checkbox. `label` is the accessible name. */
 export function Checkbox({ checked, onChange, label, disabled }: CheckboxProps) {
   return (
     <button

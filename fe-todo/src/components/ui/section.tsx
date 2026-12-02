@@ -6,7 +6,6 @@ type SectionProps = {
   children: ReactNode;
 };
 
-/** Titled settings-style row: text on the left, control below/right. */
 export function Section({ title, description, children }: SectionProps) {
   return (
     <section className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">

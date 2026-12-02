@@ -23,10 +23,6 @@ export function useTodos() {
   return value;
 }
 
-/**
- * Single source of truth for all todo tabs: optimistic state, mutations and the
- * create/edit dialog. Lives in the shared layout, so switching tabs is instant.
- */
 export function TodosProvider({
   todos,
   children,

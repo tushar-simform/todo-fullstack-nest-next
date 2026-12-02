@@ -41,7 +41,6 @@ export function formatDay(d: Date, now: Date): string {
   }).format(d);
 }
 
-/** "2 hours ago" / "in 3 days" in the user's locale. */
 export function formatRelative(from: Date, now: Date): string {
   const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
   const diffMin = Math.round((from.getTime() - now.getTime()) / 60_000);
@@ -51,10 +50,8 @@ export function formatRelative(from: Date, now: Date): string {
   return rtf.format(Math.round(diffMin / (60 * 24)), "day");
 }
 
-/** `YYYY-MM-DD` key for a local calendar day. */
 export const toDateKey = toDateInput;
 
-/** Moment a todo is due on a day: that time, or end of the day when no time. */
 export function dateAt(dateKey: string, time: string | null): Date {
   const [y, m, d] = dateKey.split("-").map(Number);
   if (time) {
@@ -69,7 +66,6 @@ export function parseDateKey(dateKey: string): Date {
   return new Date(y, m - 1, d);
 }
 
-/** "Today" / "Tomorrow" / "Wed, Nov 25" */
 export function formatDayHeading(d: Date, now: Date): string {
   const today = startOfDay(now);
   const day = startOfDay(d);

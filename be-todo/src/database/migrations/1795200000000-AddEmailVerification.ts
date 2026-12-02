@@ -1,9 +1,6 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
-/**
- * Adds email verification and one-time codes. Users that already exist are
- * marked verified, so they can keep logging in.
- */
+/** Existing users are marked verified so they can keep logging in. */
 export class AddEmailVerification1795200000000 implements MigrationInterface {
   name = 'AddEmailVerification1795200000000';
 

@@ -2,7 +2,6 @@ import { ConfigService } from '@nestjs/config';
 import type { TypeOrmModuleAsyncOptions } from '@nestjs/typeorm';
 import type { Env } from './env.schema.js';
 
-/** PostgreSQL connection for `TypeOrmModule.forRootAsync` (the TypeORM CLI uses `database/data-source.ts`). */
 export const databaseConfig: TypeOrmModuleAsyncOptions = {
   inject: [ConfigService],
   useFactory: (config: ConfigService<Env, true>) => ({

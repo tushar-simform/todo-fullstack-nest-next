@@ -4,7 +4,6 @@ import { AUTH_CODE_LENGTH } from "@/constants";
 
 type CodeFieldProps = { id: string; label: string; invalid?: boolean; autoFocus?: boolean; defaultValue?: string };
 
-/** The one-time code from the email: numeric keypad on phones, autofill on iOS/Android. */
 export function CodeField({ id, label, invalid, autoFocus, defaultValue }: CodeFieldProps) {
   return (
     <Field label={label} htmlFor={id}>

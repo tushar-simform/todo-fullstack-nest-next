@@ -4,7 +4,6 @@ import { hasActiveSession } from "@/lib/auth/session";
 import { ProfileMenuLink } from "./profile-link";
 import { ProgressNavLink } from "./progress-link";
 
-/** Right side of the header: profile when signed in, Log in / Sign up otherwise. */
 export async function HeaderActions() {
   const signedIn = await hasActiveSession();
   return signedIn ? (

@@ -10,7 +10,6 @@ export class CredentialsService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
-  /** The user, or `null` when the email or password is wrong. */
   async verify(email: string, password: string): Promise<User | null> {
     const user = await this.users.findByEmail(email);
     // With no account, verify() checks a dummy hash, so response time doesn't

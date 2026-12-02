@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Header } from "@/components/layout/header";
 
-/** Public pages: landing and login. */
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <>

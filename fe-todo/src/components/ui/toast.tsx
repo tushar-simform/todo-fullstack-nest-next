@@ -11,7 +11,6 @@ const TONE_STYLES: Record<ToastTone, string> = {
 
 type ToastProps = { message: string; tone: ToastTone; onDismiss: () => void };
 
-/** One notification card. Placement and timing belong to `ToastProvider`. */
 export function Toast({ message, tone, onDismiss }: ToastProps) {
   const success = tone === "success";
   return (

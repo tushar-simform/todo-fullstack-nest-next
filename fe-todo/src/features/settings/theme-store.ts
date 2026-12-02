@@ -48,7 +48,6 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Current theme preference ("system" on the server / first render). */
 export function useTheme() {
   return useSyncExternalStore<Theme>(subscribe, readTheme, () => "system");
 }

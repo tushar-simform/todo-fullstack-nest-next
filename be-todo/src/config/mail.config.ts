@@ -3,10 +3,7 @@ import { LogMailTransport, SmtpTransport } from '@nestjs/mail';
 import { MAIL_TRANSPORT } from '../constants/index.js';
 import type { Env } from './env.schema.js';
 
-/**
- * Verification and password-reset emails. `log` (default) prints them in the
- * server log; set MAIL_TRANSPORT=smtp + SMTP_URL to really send them.
- */
+/** `log` (default) prints mails in the server log; MAIL_TRANSPORT=smtp + SMTP_URL sends them. */
 export const mailConfig = {
   inject: [ConfigService],
   useFactory: (config: ConfigService<Env, true>) => ({

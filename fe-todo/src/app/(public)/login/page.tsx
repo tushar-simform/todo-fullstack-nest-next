@@ -17,7 +17,6 @@ async function LoginContent({ searchParams }: { searchParams: Promise<{ [key: st
   const params = await searchParams;
   const next = safeRedirectPath(firstParam(params[LOGIN_NEXT_PARAM])) ?? undefined;
 
-  // Already signed in (verified by the API)? Skip the form.
   if (await getCurrentUser()) redirect(next ?? ROUTES.today);
 
   // Sent here because the session expired: remove the dead cookie (the API just confirmed nobody is signed in).

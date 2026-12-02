@@ -5,10 +5,7 @@ import { useEffect, useRef } from "react";
 import { TOAST_PARAM, URL_TOASTS } from "@/constants";
 import { useToast } from "./toast-provider";
 
-/**
- * Shows the toast named by `?toast=<key>` once, then removes the param so a
- * reload doesn't repeat it. Renders nothing. Needs a <Suspense> parent.
- */
+/** Shows the `?toast=` toast once, then removes the param so a reload doesn't repeat it. Needs a <Suspense> parent. */
 export function FlashToast() {
   const params = useSearchParams();
   const pathname = usePathname();

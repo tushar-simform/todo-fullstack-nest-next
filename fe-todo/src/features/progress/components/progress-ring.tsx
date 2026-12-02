@@ -1,6 +1,5 @@
 type ProgressRingProps = { percent: number; size?: number };
 
-/** Circular completion meter; the percentage sits in the middle. */
 export function ProgressRing({ percent, size = 112 }: ProgressRingProps) {
   const stroke = 10;
   const radius = (size - stroke) / 2;

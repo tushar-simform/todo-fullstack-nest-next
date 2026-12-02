@@ -7,7 +7,6 @@ import {
 } from 'typeorm';
 import { TODO_COMPLETIONS_TABLE } from '../../constants/index.js';
 
-/** One finished occurrence (a calendar day) of a repeating todo. */
 @Entity(TODO_COMPLETIONS_TABLE)
 @Unique('todo_completions_todo_id_occurrence_date_key', [
   'todoId',

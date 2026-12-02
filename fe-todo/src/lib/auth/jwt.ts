@@ -1,8 +1,4 @@
-/**
- * Read a JWT's `exp` WITHOUT verifying the signature. Only for optimistic UI /
- * proxy checks; the API is the real authority and verifies every request.
- * Works in the Edge runtime (uses atob).
- */
+/** Reads `exp` WITHOUT verifying the signature: optimistic UI only, the API is the authority. Edge-safe (atob). */
 export function getJwtExpiry(token: string): number | null {
   try {
     const payload = token.split(".")[1];

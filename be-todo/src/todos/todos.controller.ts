@@ -33,7 +33,6 @@ import {
   type TodoResponse,
 } from './todos.service.js';
 
-/** Every route requires a signed-in user and only touches that user's todos. */
 @Controller(TODOS_ROUTE)
 export class TodosController {
   constructor(private readonly todosService: TodosService) {}

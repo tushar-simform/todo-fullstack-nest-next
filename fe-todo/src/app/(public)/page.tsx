@@ -12,7 +12,6 @@ const icons: Record<LandingFeatureIcon, React.ReactNode> = {
   shield: <ShieldIcon />,
 };
 
-/** Public landing page. Everything else in the app requires login. */
 export default function LandingPage() {
   return (
     <>

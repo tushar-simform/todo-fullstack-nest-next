@@ -16,7 +16,6 @@ export function Header({ size = "narrow" }: HeaderProps) {
           size === "wide" ? "max-w-5xl" : "max-w-2xl",
         )}
       >
-        {/* Reads the session cookie (signed in -> /today), so it streams in like the actions on the right. */}
         <Suspense fallback={<LogoLinkFallback />}>
           <LogoLink />
         </Suspense>
@@ -28,7 +27,6 @@ export function Header({ size = "narrow" }: HeaderProps) {
             {ABOUT_COPY.navLabel}
           </Link>
         </nav>
-        {/* Reads the session cookie, so it streams in; the placeholder keeps the layout stable. */}
         <Suspense fallback={<div className="h-9 w-28" />}>
           <HeaderActions />
         </Suspense>

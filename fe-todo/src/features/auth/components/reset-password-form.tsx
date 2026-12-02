@@ -13,7 +13,6 @@ import { CodeField } from "./code-field";
 import { PasswordField } from "./password-field";
 import { ResendCode } from "./resend-code";
 
-/** Reset code + new password (twice). */
 export function ResetPasswordForm({ email }: { email: string }) {
   const [state, formAction, pending] = useActionState(
     resetPasswordAction,

@@ -6,7 +6,6 @@ import {
 } from '@nestjs/authentication';
 import { toPublicUser, UsersService } from '../../users/users.service.js';
 
-/** Authenticates `Authorization: Bearer <jwt>`; the user becomes `@CurrentUser()`. */
 @Injectable()
 export class JwtAuth extends JwtBearerProvider<
   ReturnType<typeof toPublicUser>

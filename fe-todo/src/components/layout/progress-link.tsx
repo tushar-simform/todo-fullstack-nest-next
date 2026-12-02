@@ -6,7 +6,6 @@ import { ChartIcon } from "@/components/ui/icons";
 import { PROGRESS_NAV_LABEL, ROUTES } from "@/constants";
 import { cn } from "@/lib/cn";
 
-/** Header menu entry for the Progress page. Highlights while on /progress. */
 export function ProgressNavLink() {
   const active = usePathname() === ROUTES.progress;
 

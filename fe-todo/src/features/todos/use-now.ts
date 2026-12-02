@@ -25,10 +25,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/**
- * Current time (ms), refreshed every NOW_TICK_MS. Returns null on the server
- * and first render so time-dependent UI never causes a hydration mismatch.
- */
+/** Current time (ms); null on the server and first render to avoid hydration mismatches. */
 export function useNow(): number | null {
   return useSyncExternalStore(
     subscribe,

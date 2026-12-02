@@ -13,7 +13,6 @@ export const metadata: Metadata = { title: "Verify email" };
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
-/** Needs `?email=` (set by sign-up/login); without it there is nothing to verify. */
 async function VerifyContent({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const email = firstParam(params[EMAIL_PARAM]) ?? "";

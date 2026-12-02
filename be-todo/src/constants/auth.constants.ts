@@ -14,7 +14,6 @@ export const JWT_SECRET_MIN_LENGTH = 32;
 
 export const USERS_TABLE = 'users';
 
-/** Login rate limits (see ThrottlerModule in AppModule). */
 export const THROTTLE_DEFAULT_LIMIT = 300;
 export const THROTTLE_LOGIN_ATTEMPTS = 10;
 export const THROTTLE_LOGIN_WINDOW_MINUTES = 15;
@@ -23,10 +22,8 @@ export const THROTTLE_LOGIN_WINDOW_MINUTES = 15;
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 
-/** PostgreSQL error code for a unique-constraint violation. */
 export const PG_UNIQUE_VIOLATION = '23505';
 
-/** One-time email codes (verify email, reset password). */
 export const AUTH_CODES_TABLE = 'auth_codes';
 export const AUTH_CODE_LENGTH = 6;
 export const AUTH_CODE_TTL_MINUTES = 10;
@@ -45,14 +42,11 @@ export type AuthCodePurpose =
 /** Error `code` in the 403 body of login for an account that is not verified yet. */
 export const EMAIL_NOT_VERIFIED_CODE = 'EMAIL_NOT_VERIFIED';
 
-/** Per-email throttles for the code endpoints. */
 export const THROTTLE_CODE_ATTEMPTS = 10;
 export const THROTTLE_CODE_WINDOW_MINUTES = 15;
 /**
- * Routes that send an email (register, resend-verification, forgot-password):
- * at most this many per email per window, and never twice within the cooldown.
- * Counted per email address, whether or not an account exists, so the answer
- * never reveals which emails are registered.
+ * Email-sending routes: per-email cap and cooldown, counted whether or not an
+ * account exists, so the answer never reveals which emails are registered.
  */
 export const THROTTLE_SEND_CODE_ATTEMPTS = 5;
 export const THROTTLE_SEND_CODE_WINDOW_MINUTES = 60;

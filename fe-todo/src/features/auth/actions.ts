@@ -26,7 +26,6 @@ import type { AuthFormState } from "./types";
 type ApiResult = { status: number | null; body: Record<string, unknown>; retryAfter: number | null };
 type Session = { accessToken: string; expiresIn: number };
 
-/** POST JSON to the be-todo API. `status: null` means it couldn't be reached. */
 async function post(path: string, payload: Record<string, string>): Promise<ApiResult> {
   try {
     const res = await fetch(`${API_URL}${path}`, {
@@ -43,11 +42,7 @@ async function post(path: string, payload: Record<string, string>): Promise<ApiR
   }
 }
 
-/**
- * Seconds until the API allows another try. A blocked request carries
- * `Retry-After` (the hourly cap) and/or `Retry-After-cooldown` (the gap between emails):
- * the longer one is the real wait.
- */
+/** Longer of `Retry-After` (hourly cap) and `Retry-After-cooldown` (gap between emails). */
 function retryAfterSeconds(headers: Headers): number | null {
   const waits = ["retry-after", "retry-after-cooldown"]
     .map((name) => Number(headers.get(name)))
@@ -58,13 +53,11 @@ function retryAfterSeconds(headers: Headers): number | null {
 const field = (formData: FormData, name: string) => String(formData.get(name) ?? "");
 const nextPath = (formData: FormData) => safeRedirectPath(field(formData, LOGIN_NEXT_PARAM));
 
-/** Errors every auth endpoint can return; a 429 says how long to wait when the API told us. */
 function commonError(status: number | null, retryAfter: number | null = null): string {
   if (status !== 429) return MESSAGES.genericError;
   return retryAfter ? MESSAGES.rateLimited(formatWait(retryAfter)) : MESSAGES.tooManyAttempts;
 }
 
-/** Why a new password isn't acceptable, or null. */
 function passwordProblem(password: string, confirm: string): string | null {
   if (password.length < PASSWORD_MIN_LENGTH) return MESSAGES.passwordTooShort;
   if (password.length > PASSWORD_MAX_LENGTH) return MESSAGES.passwordTooLong;
@@ -72,11 +65,10 @@ function passwordProblem(password: string, confirm: string): string | null {
   return null;
 }
 
-/** The "enter your code" page for `email`. */
 const verifyPage = (email: string, next: string | null) =>
   withParams(ROUTES.verifyEmail, { [EMAIL_PARAM]: email, [LOGIN_NEXT_PARAM]: next });
 
-/** Log in with email + password; stores the API's JWT in an httpOnly cookie. */
+/** Stores the API's JWT in an httpOnly cookie. */
 export async function loginAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const email = field(formData, "email").trim();
   const password = field(formData, "password");
@@ -97,7 +89,6 @@ export async function loginAction(_prev: AuthFormState, formData: FormData): Pro
   redirect(next ?? ROUTES.today);
 }
 
-/** Create an account (unverified), then continue to the email-code step. */
 export async function registerAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const email = field(formData, "email").trim();
   const password = field(formData, "password");
@@ -114,7 +105,6 @@ export async function registerAction(_prev: AuthFormState, formData: FormData): 
   redirect(verifyPage(email, next));
 }
 
-/** Check the emailed code; on success the account is verified and signed in. */
 export async function verifyEmailAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const email = field(formData, "email");
   const code = field(formData, "code").trim();
@@ -131,24 +121,20 @@ export async function verifyEmailAction(_prev: AuthFormState, formData: FormData
   redirect(withParams(next ?? ROUTES.today, { [TOAST_PARAM]: TOAST_KEYS.accountCreated }));
 }
 
-/** Ask the API to email a fresh code. On success (or a 429) the result carries the cooldown for the resend button. */
 async function resendCode(path: string, email: string): Promise<AuthFormState> {
   const { status, retryAfter } = await post(path, { email });
   if (status === 204) return { notice: MESSAGES.codeResent, retryAfter: RESEND_COOLDOWN_SECONDS };
   return { error: commonError(status, retryAfter), retryAfter: retryAfter ?? undefined };
 }
 
-/** Ask for another verification code. */
 export async function resendCodeAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   return resendCode(API_PATHS.resendVerification, field(formData, "email"));
 }
 
-/** Ask for another password-reset code (same API route as "Forgot password"). */
 export async function resendResetCodeAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   return resendCode(API_PATHS.forgotPassword, field(formData, "email"));
 }
 
-/** Email a reset code, then continue to the reset page. Same outcome for unknown emails. */
 export async function forgotPasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const email = field(formData, "email").trim();
   if (!EMAIL_PATTERN.test(email)) return { error: MESSAGES.registerEmailInvalid, email };
@@ -159,7 +145,6 @@ export async function forgotPasswordAction(_prev: AuthFormState, formData: FormD
   redirect(withParams(ROUTES.resetPassword, { [EMAIL_PARAM]: email }));
 }
 
-/** Set a new password with the emailed code, then send the user to log in. */
 export async function resetPasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const email = field(formData, "email");
   const code = field(formData, "code").trim();
@@ -176,10 +161,7 @@ export async function resetPasswordAction(_prev: AuthFormState, formData: FormDa
   redirect(withParams(ROUTES.login, { [TOAST_PARAM]: TOAST_KEYS.passwordReset }));
 }
 
-/**
- * Drops a session cookie the login page found to be dead (see ClearDeadSession).
- * Only ever rendered after the API rejected the session, so this can't log out a valid one.
- */
+/** Only rendered after the API rejected the session, so it can't log out a valid one. */
 export async function clearDeadSessionAction() {
   await deleteSession();
 }

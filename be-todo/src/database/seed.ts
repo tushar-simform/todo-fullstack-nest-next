@@ -7,11 +7,7 @@ import { SEED_USER_EMAILS, SEED_USER_PASSWORD } from '../constants/index.js';
 import { Todo } from '../todos/entities/todo.entity.js';
 import { UsersService } from '../users/users.service.js';
 
-/**
- * Idempotent dev seed: creates the seed users (skips existing ones) and gives
- * any todo without an owner to the first seed user.
- * Run with `npm run seed`.
- */
+/** Idempotent: skips existing seed users; ownerless todos go to the first one. */
 async function seed() {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Refusing to run the dev seed in production.');

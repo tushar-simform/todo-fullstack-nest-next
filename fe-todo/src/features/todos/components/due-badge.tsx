@@ -19,13 +19,11 @@ type DueBadgeProps = {
   completed: boolean;
 };
 
-/** Due date pill. Renders nothing until mounted (time/locale are client-only). */
 export function DueBadge({ dueAt, hasTime, completed }: DueBadgeProps) {
   const now = useNow();
   if (now === null || !dueAt) return null;
 
   const due = describeDue(dueAt, hasTime, new Date(now), completed);
-  // Finished items keep their date but never look overdue.
   const bucket = completed ? "upcoming" : due.bucket;
   const Icon =
     bucket === "overdue" ? AlertIcon : hasTime ? ClockIcon : CalendarIcon;

@@ -3,12 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { RESEND_COOLDOWN_SECONDS } from "@/constants";
 
-/**
- * A countdown that survives page reloads (sessionStorage) and ticks every
- * second. Both the storage and the clock are external systems, which is what
- * `useSyncExternalStore` is for. The first visit starts a full cooldown: this
- * is used where an email was just sent.
- */
+/** Reload-surviving countdown (sessionStorage); the first visit starts a full cooldown (an email was just sent). */
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
@@ -35,7 +30,6 @@ function writeEnd(key: string, endsAt: number) {
   try {
     sessionStorage.setItem(key, String(endsAt));
   } catch {
-    /* not persisted, still works */
   }
 }
 
@@ -43,12 +37,11 @@ function secondsLeft(key: string): number {
   let end = readEnd(key);
   if (end === null) {
     end = Date.now() + RESEND_COOLDOWN_SECONDS * 1000;
-    writeEnd(key, end); // idempotent: later reads see this value
+    writeEnd(key, end);
   }
   return Math.max(0, Math.ceil((end - Date.now()) / 1000));
 }
 
-/** `[secondsLeft, start]`: `start(seconds)` restarts the countdown (e.g. after the API said how long to wait). */
 export function useCooldown(storageKey: string) {
   const left = useSyncExternalStore(
     subscribe,

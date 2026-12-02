@@ -9,7 +9,6 @@ import { PASSWORD_MIN_LENGTH, REGISTER_FORM_COPY } from "@/constants";
 import { registerAction } from "../actions";
 import { PasswordField } from "./password-field";
 
-/** Sign-up form (email, password twice). `next` is where to go once the account is verified. */
 export function RegisterForm({ next }: { next?: string }) {
   const [state, formAction, pending] = useActionState(registerAction, undefined);
   const invalid = Boolean(state?.error);

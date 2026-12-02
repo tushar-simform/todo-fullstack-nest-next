@@ -10,7 +10,6 @@ import { LOGIN_FORM_COPY, ROUTES } from "@/constants";
 import { loginAction } from "../actions";
 import { PasswordField } from "./password-field";
 
-/** Email + password form. `next` is where to go after a successful login. */
 export function LoginForm({ next }: { next?: string }) {
   const [state, formAction, pending] = useActionState(loginAction, undefined);
 

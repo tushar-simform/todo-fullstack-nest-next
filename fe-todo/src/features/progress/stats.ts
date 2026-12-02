@@ -26,7 +26,6 @@ export type ProgressStats = {
   planned: number;
   completed: number;
   remaining: number;
-  /** Percent of planned todos finished, 0-100. */
   rate: number;
   perfectDays: number;
   points: number;
@@ -34,7 +33,6 @@ export type ProgressStats = {
   motivation: Motivation;
 };
 
-/** Monday-first week start. */
 const startOfWeek = (d: Date) => addDays(startOfDay(d), -((d.getDay() + 6) % 7));
 
 function rangeBounds(range: ProgressRange, today: Date): { from: Date; to: Date } {
@@ -101,11 +99,6 @@ function countByDay(occurrences: Occurrence[]) {
   return days;
 }
 
-/**
- * Consecutive days (ending today) on which every planned todo was done.
- * Days with nothing planned neither extend nor break it, and today only
- * counts once it is fully done (an unfinished today doesn't break it yet).
- */
 function currentStreak(todos: Todo[], today: Date): number {
   const from = addDays(today, -STREAK_LOOKBACK_DAYS);
   const days = countByDay(selectOccurrencesBetween(todos, from, today));
@@ -125,7 +118,6 @@ function motivationFor(planned: number, rate: number): Motivation {
   return MOTIVATION_TIERS.find((tier) => rate >= tier.minRate) ?? MOTIVATION_TIERS[MOTIVATION_TIERS.length - 1];
 }
 
-/** Everything the Progress tab shows, for one range. Planned = todos dated inside the range. */
 export function selectProgress(todos: Todo[], range: ProgressRange, now: Date): ProgressStats {
   const today = startOfDay(now);
   const { from, to } = rangeBounds(range, today);

@@ -9,7 +9,6 @@ type Actions = {
   update: (id: string, input: TodoInput) => void;
 };
 
-/** Open/close state for the create/edit dialog and what submit should do. */
 export function useTodoEditor({ add, update }: Actions) {
   const [editor, setEditor] = useState<EditorState>(null);
 

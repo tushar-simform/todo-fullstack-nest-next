@@ -14,11 +14,6 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Authenticated request to be-todo: attaches the session JWT as a Bearer token.
- * A 401 means the session is missing/expired/invalid: with a session cookie that is
- * "your session expired" (cookie cleared, toast shown); without one, plain login.
- */
 export async function apiRequest(path: string, init?: RequestInit) {
   const token = await getToken();
   const res = await fetch(`${API_URL}${path}`, {

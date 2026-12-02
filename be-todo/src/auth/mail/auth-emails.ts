@@ -20,11 +20,10 @@ type CodeEmailOptions = {
   heading: string;
   intro: string;
   code: string;
-  /** Said under the code, e.g. what to do if this wasn't you. */
   ignoreNote: string;
 };
 
-/** A "here is your one-time code" email. Every value is HTML-escaped by `html`. */
+/** Every value is HTML-escaped by `html`. */
 function codeEmail(o: CodeEmailOptions): AuthEmail {
   const c = MAIL_BRAND;
   const body = html`

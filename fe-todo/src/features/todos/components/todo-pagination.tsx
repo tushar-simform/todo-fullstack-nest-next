@@ -10,7 +10,6 @@ type TodoPaginationProps = {
   onPageSizeChange: (pageSize: number) => void;
 };
 
-/** Centered pager: previous / "Page 1 of 3" / next, "1-5 of 12" and the per-page picker. Hidden for small lists. */
 export function TodoPagination({
   page,
   pageSize,

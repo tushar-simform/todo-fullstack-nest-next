@@ -11,7 +11,7 @@ export async function createSession(token: string, maxAgeSeconds: number) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: maxAgeSeconds, // survives reloads and browser restarts until it expires
+    maxAge: maxAgeSeconds,
   });
 }
 
@@ -23,7 +23,6 @@ export async function getToken(): Promise<string | null> {
   return (await cookies()).get(SESSION_COOKIE_NAME)?.value ?? null;
 }
 
-/** Cheap check (cookie present, not expired). Not proof of a valid login. */
 export async function hasActiveSession(): Promise<boolean> {
   // Expiry depends on the current time, so opt into request-time rendering.
   await connection();

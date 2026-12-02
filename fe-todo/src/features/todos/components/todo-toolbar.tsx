@@ -7,7 +7,6 @@ type TodoToolbarProps = {
   onQueryChange: (query: string) => void;
 };
 
-/** Full-width search box shown above every list. */
 export function TodoToolbar({ query, onQueryChange }: TodoToolbarProps) {
   return (
     <div className="relative">

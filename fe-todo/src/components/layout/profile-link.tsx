@@ -6,7 +6,6 @@ import { SettingsIcon, UserIcon } from "@/components/ui/icons";
 import { ROUTES } from "@/constants";
 import { cn } from "@/lib/cn";
 
-/** Profile avatar + settings entry point. Highlights while on /settings. */
 export function ProfileMenuLink() {
   const active = usePathname() === ROUTES.settings;
 

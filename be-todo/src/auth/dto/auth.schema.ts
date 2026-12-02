@@ -31,7 +31,6 @@ export const verifyEmailSchema = z.object({
 });
 export type VerifyEmailDto = z.infer<typeof verifyEmailSchema>;
 
-/** Used by both resend-verification and forgot-password. */
 export const emailOnlySchema = z.object({ email: emailField });
 export type EmailOnlyDto = z.infer<typeof emailOnlySchema>;
 

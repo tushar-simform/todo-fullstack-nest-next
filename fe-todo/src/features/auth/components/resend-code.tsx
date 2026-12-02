@@ -9,17 +9,12 @@ import { useCooldown } from "../use-cooldown";
 
 type ResendCodeProps = {
   email: string;
-  /** Server Action that asks the API to email a new code. */
   action: (prev: AuthFormState, formData: FormData) => Promise<AuthFormState>;
   /** sessionStorage key: keeps the countdown running across a page reload. */
   storageKey: string;
 };
 
-/**
- * "Resend code" button with a countdown. A code was just emailed when this page
- * opened, so the button starts disabled for the cooldown; the API enforces the
- * same limit and says how long to wait when it is hit anyway.
- */
+/** Starts disabled: a code was just emailed. The API enforces the same cooldown. */
 export function ResendCode({ email, action, storageKey }: ResendCodeProps) {
   const [secondsLeft, startCooldown] = useCooldown(storageKey);
 

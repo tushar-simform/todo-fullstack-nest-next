@@ -14,7 +14,6 @@ import { ProgressRing } from "./progress-ring";
 
 const RANGE_OPTIONS = PROGRESS_RANGES.map(({ value, label }) => ({ value, label }));
 
-/** The Progress page: range filter, completion ring, chart and motivation. */
 export function ProgressView({ todos }: { todos: Todo[] }) {
   const now = useNow();
   const [range, setRange] = useState<ProgressRange>(DEFAULT_PROGRESS_RANGE);

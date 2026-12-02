@@ -15,7 +15,6 @@ export function getDueBucket(due: Date, now: Date): DueBucket {
   return "upcoming";
 }
 
-/** Human label for a due moment, e.g. "Tomorrow, 5:00 PM" or "Overdue · 2 hours ago". */
 export function describeDue(
   due: Date,
   hasTime: boolean,
@@ -25,7 +24,6 @@ export function describeDue(
   const bucket = getDueBucket(due, now);
   const time = hasTime ? `, ${formatTime(due)}` : "";
 
-  // Finished items are never "overdue": just show when they were due.
   if (completed) return { bucket, label: `${formatDay(due, now)}${time}` };
 
   switch (bucket) {

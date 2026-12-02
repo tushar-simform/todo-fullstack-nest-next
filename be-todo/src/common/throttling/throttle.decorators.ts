@@ -11,9 +11,9 @@ import {
 import { accountEmail } from './account-email.js';
 
 /**
- * Limits a route per email address, not per IP: the web app calls this API
- * from one server address, so a per-IP limit would let one user lock out
- * everyone. A blocked request gets 429 with the exact wait in `Retry-After`.
+ * Limits per email, not per IP: the web app calls this API from one server
+ * address, so a per-IP limit would let one user lock out everyone. Blocked: 429
+ * with the exact wait in `Retry-After`.
  */
 export const ThrottlePerEmail = (limit: number, windowMinutes: number) =>
   Throttle({
@@ -25,10 +25,9 @@ export const ThrottlePerEmail = (limit: number, windowMinutes: number) =>
   });
 
 /**
- * For routes that send an email: an hourly cap plus a cooldown between sends.
- * The cooldown is a second throttler that is off for every other route (see
- * `isEmailSendRoute`); a blocked request sends `Retry-After-cooldown`, a
- * capped one `Retry-After`.
+ * For email-sending routes: an hourly cap plus a cooldown. The cooldown is a
+ * second throttler, off elsewhere (see `isEmailSendRoute`); it sends
+ * `Retry-After-cooldown`, the cap `Retry-After`.
  */
 export const ThrottleEmailSends = () =>
   applyDecorators(
@@ -47,13 +46,12 @@ export const ThrottleEmailSends = () =>
     }),
   );
 
-/** `skipIf` for the cooldown throttler: run it only on `@ThrottleEmailSends()` routes. */
 export const isEmailSendRoute = (context: {
   getHandler: () => object;
 }): boolean =>
   Reflect.getMetadata(EMAIL_SEND_ROUTE_KEY, context.getHandler()) === true;
 
-/** The app-wide throttlers (shared by AppModule and the tests): per-IP default, plus the email cooldown. */
+/** The app-wide throttlers: per-IP default, plus the email cooldown. */
 export const APP_THROTTLERS = [
   { name: 'default', ttl: minutes(1), limit: THROTTLE_DEFAULT_LIMIT },
   {

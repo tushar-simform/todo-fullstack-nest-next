@@ -5,11 +5,7 @@ import { TodosSkeleton } from "@/features/todos/components/todos-skeleton";
 
 export const metadata: Metadata = { title: "All" };
 
-/**
- * Search and pagination are server-side here: `?q=&page=&limit=` goes straight to the API.
- * The uncached fetch lives in its own Suspense boundary so navigating to this tab shows the
- * skeleton instantly instead of waiting on the API.
- */
+/** The uncached fetch sits in its own Suspense boundary so this tab shows the skeleton instantly. */
 export default function AllPage({ searchParams }: PageProps<"/all">) {
   return (
     <Suspense fallback={<TodosSkeleton />}>

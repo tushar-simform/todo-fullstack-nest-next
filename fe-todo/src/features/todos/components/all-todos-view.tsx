@@ -19,16 +19,10 @@ import { useTodos } from "./todos-provider";
 import { TodosSkeleton } from "./todos-skeleton";
 
 type AllTodosViewProps = {
-  /** The page the API returned for `query` (search + pagination run on the server). */
   data: TodoPage;
   query: TodoListQuery;
 };
 
-/**
- * The "All" tab. Search and pagination are done by the API and kept in the URL, so
- * a page is shareable and survives reloads. The provider's optimistic todos are laid
- * over the server page, so toggling, editing and deleting still feel instant.
- */
 export function AllTodosView({ data, query }: AllTodosViewProps) {
   const { todos, toggle, remove, openEdit } = useTodos();
   const router = useRouter();
@@ -41,7 +35,6 @@ export function AllTodosView({ data, query }: AllTodosViewProps) {
       scroll: false,
     });
 
-  // Debounce typing so the API is not hit on every keystroke; a new search starts at page 1.
   useEffect(() => {
     const text = searchText.trim();
     if (text === query.search) return;
@@ -53,7 +46,6 @@ export function AllTodosView({ data, query }: AllTodosViewProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- goTo is rebuilt every render
   }, [searchText, query.search]);
 
-  // Deleting the last item of the last page leaves an empty page: step back to the last real one.
   useEffect(() => {
     if (data.items.length === 0 && query.page > data.pageCount)
       goTo({ page: data.pageCount });
@@ -62,7 +54,6 @@ export function AllTodosView({ data, query }: AllTodosViewProps) {
 
   if (now === null) return <TodosSkeleton />;
 
-  // Server order (newest first) is kept; ids missing from the optimistic list were just deleted.
   const byId = new Map(todos.map((t) => [t.id, t]));
   const visible = data.items.flatMap((t) => byId.get(t.id) ?? []);
   const occurrences = selectOccurrences("all", visible, new Date(now));
@@ -78,7 +69,6 @@ export function AllTodosView({ data, query }: AllTodosViewProps) {
   };
 
   const isSearching = query.search !== "";
-  // Nothing to search or page through until the user has at least one todo.
   const hasTodos = isSearching || data.total > 0;
 
   return (

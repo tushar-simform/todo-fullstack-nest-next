@@ -1,6 +1,5 @@
 import type { Occurrence } from "./types";
 
-/** Keep occurrences whose title or description contains `query` (case-insensitive). */
 export function filterBySearch(
   items: Occurrence[],
   query: string,

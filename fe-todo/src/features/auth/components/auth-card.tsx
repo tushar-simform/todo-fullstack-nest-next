@@ -3,7 +3,6 @@ import { Card } from "@/components/ui/card";
 
 type AuthCardProps = { title: string; subtitle: ReactNode; children: ReactNode; footer?: ReactNode };
 
-/** Centered card shared by every sign-in related page, with an optional footer line below it. */
 export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
   return (
     <div className="mx-auto w-full max-w-md py-10 sm:py-16">

@@ -11,15 +11,9 @@ type DialogProps = {
   title: string;
   children: ReactNode;
   className?: string;
-  /** Center on every screen size instead of a bottom sheet on mobile. */
   centered?: boolean;
 };
 
-/**
- * Modal built on the native <dialog>: focus trap, Esc to close and inert
- * background come from the browser. Children mount only while open, so form
- * state resets every time it opens.
- */
 export function Dialog({ open, onClose, title, children, className, centered }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -34,11 +28,9 @@ export function Dialog({ open, onClose, title, children, className, centered }: 
     <dialog
       ref={ref}
       onClose={onClose}
-      // A click on the backdrop targets the <dialog> element itself.
       onClick={(e) => e.target === e.currentTarget && onClose()}
       aria-label={title}
       className={cn(
-        // Mobile: full-width bottom sheet. sm+: centered modal.
         "overflow-y-auto overscroll-contain border border-border bg-surface p-0 text-foreground shadow-2xl",
         centered
           ? "m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl max-h-[85dvh] open:animate-pop"

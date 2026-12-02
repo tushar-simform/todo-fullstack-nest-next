@@ -3,11 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JWT_AUDIENCE, JWT_ISSUER } from '../constants/index.js';
 import type { Env } from './env.schema.js';
 
-/**
- * JWT access tokens only (no sessions, no refresh tokens). Used by
- * `AuthenticationModule.forRootAsync`, which makes every route require a valid
- * token unless it is marked @Public().
- */
+/** JWT access tokens only (no sessions or refresh tokens). Every route requires a token unless marked @Public(). */
 export const authenticationConfig = {
   inject: [ConfigService],
   useFactory: (

@@ -9,10 +9,7 @@ import { sessionExpiredPath } from "@/lib/auth/redirect";
 import { getToken } from "@/lib/auth/session";
 import type { AuthUser } from "./types";
 
-/**
- * The signed-in user, verified by the API (not just "a cookie exists").
- * Memoized per request so layouts and pages can all call it cheaply.
- */
+/** Verified by the API (not just "a cookie exists"); memoized per request. */
 export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
   await connection(); // expiry check below depends on the current time
   const token = await getToken();
@@ -27,10 +24,6 @@ export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
   }
 });
 
-/**
- * For protected pages: returns the user or redirects to /login (with a
- * "session expired" toast when there was a session cookie that no longer works).
- */
 export async function requireUser(): Promise<AuthUser> {
   const user = await getCurrentUser();
   if (!user) redirect((await getToken()) ? sessionExpiredPath() : ROUTES.login);

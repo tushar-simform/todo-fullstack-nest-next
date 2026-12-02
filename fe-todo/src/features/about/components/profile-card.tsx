@@ -4,7 +4,6 @@ import { MailIcon } from "@/components/ui/icons";
 import { ABOUT_COPY, ABOUT_VALUES } from "@/constants";
 import portrait from "@/assets/tushar-mahajan.webp";
 
-/** Photo, name, email and the values behind the app. */
 export function ProfileCard() {
   return (
     <Card className="animate-fade-up mx-auto flex w-full max-w-xl flex-col items-center gap-6 p-6 text-center sm:p-10">
