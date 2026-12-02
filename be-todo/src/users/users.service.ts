@@ -4,11 +4,12 @@ import { Repository } from 'typeorm';
 import { User } from './entities/user.entity.js';
 
 /** What the API may expose about a user (never the password hash). */
-export type PublicUser = Pick<User, 'id' | 'email'>;
+export type PublicUser = Pick<User, 'id' | 'email' | 'timezone'>;
 
-export const toPublicUser = ({ id, email }: User): PublicUser => ({
+export const toPublicUser = ({ id, email, timezone }: User): PublicUser => ({
   id,
   email,
+  timezone,
 });
 
 @Injectable()
@@ -44,7 +45,10 @@ export class UsersService {
     );
   }
 
-  /** Marks the address as proven. Returns the updated user. */
+  async setTimezone(id: string, timezone: string): Promise<void> {
+    await this.users.update({ id }, { timezone });
+  }
+
   async markEmailVerified(user: User): Promise<User> {
     user.emailVerifiedAt ??= new Date();
     return this.users.save(user);

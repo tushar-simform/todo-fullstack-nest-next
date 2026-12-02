@@ -3,6 +3,7 @@ import {
   TIME_OF_DAY_PATTERN,
   TODO_DEFAULT_PAGE,
   TODO_DEFAULT_PAGE_SIZE,
+  REMINDER_OPTIONS,
   TODO_DESCRIPTION_MAX_LENGTH,
   TODO_MAX_PAGE_SIZE,
   TODO_SEARCH_MAX_LENGTH,
@@ -26,9 +27,18 @@ const repeatDaysSchema = z
 
 const repeatTimeSchema = z.string().regex(TIME_OF_DAY_PATTERN);
 
+/** Null = no reminder. Whether the option fits the due time is checked in `TodosService` (it needs the user's timezone). */
+const reminderOptionSchema = z.enum(REMINDER_OPTIONS);
+
 export const occurrenceDateSchema = z.iso.date();
 
-/** A todo is either dated (one-time) or repeating on some weekdays; never neither. */
+/** Every todo needs a time: a dated one a specific time, a repeating one its time of day. */
+const dueTimeRequiredIssue = (path: string) => ({
+  code: 'custom' as const,
+  message: TODO_MESSAGES.dueTimeRequired,
+  path: [path],
+});
+
 const dueDateRequiredIssue = {
   code: 'custom' as const,
   message: TODO_MESSAGES.dueDateRequired,
@@ -44,9 +54,14 @@ export const createTodoSchema = z
     repeatDays: repeatDaysSchema.optional(),
     repeatTime: repeatTimeSchema.nullable().optional(),
     repeatStartDate: z.iso.date().nullable().optional(),
+    reminderOption: reminderOptionSchema.nullable().optional(),
   })
   .superRefine((v, ctx) => {
     if (!v.dueAt && !v.repeatDays?.length) ctx.addIssue(dueDateRequiredIssue);
+    if (v.dueAt && !v.hasDueTime)
+      ctx.addIssue(dueTimeRequiredIssue('hasDueTime'));
+    if (v.repeatDays?.length && !v.repeatTime)
+      ctx.addIssue(dueTimeRequiredIssue('repeatTime'));
   });
 
 export const updateTodoSchema = z
@@ -59,6 +74,7 @@ export const updateTodoSchema = z
     repeatDays: repeatDaysSchema,
     repeatTime: repeatTimeSchema.nullable(),
     repeatStartDate: z.iso.date().nullable(),
+    reminderOption: reminderOptionSchema.nullable(),
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, {
@@ -69,6 +85,10 @@ export const updateTodoSchema = z
     if (v.dueAt === null && v.repeatDays?.length === 0) {
       ctx.addIssue(dueDateRequiredIssue);
     }
+    if (v.dueAt && v.hasDueTime === false)
+      ctx.addIssue(dueTimeRequiredIssue('hasDueTime'));
+    if (v.repeatDays?.length && v.repeatTime === null)
+      ctx.addIssue(dueTimeRequiredIssue('repeatTime'));
   });
 
 export const todoIdSchema = z.uuid();

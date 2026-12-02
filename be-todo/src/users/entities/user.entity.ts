@@ -6,7 +6,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import { USERS_TABLE } from '../../constants/index.js';
+import { DEFAULT_TIMEZONE, USERS_TABLE } from '../../constants/index.js';
 
 @Entity(USERS_TABLE)
 @Unique('users_email_key', ['email'])
@@ -25,6 +25,10 @@ export class User {
   /** Set once the owner proves the address with an emailed code. Null = can't log in. */
   @Column({ name: 'email_verified_at', type: 'timestamptz', nullable: true })
   emailVerifiedAt: Date | null;
+
+  /** IANA timezone, e.g. `Asia/Kolkata`. Places "9 AM" and repeating times. */
+  @Column({ type: 'varchar', length: 64, default: DEFAULT_TIMEZONE })
+  timezone: string;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

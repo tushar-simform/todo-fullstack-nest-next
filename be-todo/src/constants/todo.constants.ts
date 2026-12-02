@@ -1,6 +1,5 @@
 export const TODOS_ROUTE = 'todos';
 export const TODOS_TABLE = 'todos';
-/** Paginated, searchable list: `GET /todos/page?search=&page=&limit=`. */
 export const TODOS_PAGE_ROUTE = 'page';
 
 export const TODO_DEFAULT_PAGE = 1;

@@ -44,10 +44,12 @@ src/database/                data-source.ts (TypeORM CLI), seed.ts, migrations/
 src/common/throttling/       app-wide rate-limit decorators and the per-email tracker
 src/constants/               all shared constants
 src/mail/                    shared branded email layout, logo asset, preview script
+src/common/time/            timezone helpers (`zonedInstant`, `localParts`, ...), no Nest code
 src/<feature>/               one folder per Nest module: <feature>.module.ts, controller, service(s), plus
   entities/                  TypeORM entities
   dto/                       Zod request schemas
-  services/, mail/           (auth only) split by responsibility
+  services/, mail/           split by responsibility (auth, reminders)
+  scheduling/                (reminders only) pure, unit-tested rules: when a reminder goes out, which options fit
 ```
 Specs sit beside the file they test. New feature = new `src/<feature>/` folder with its own module, imported in `AppModule`.
 - Unit tests live beside source as `*.spec.ts`; e2e tests live in `test/` as `*.e2e-spec.ts`.
@@ -75,3 +77,7 @@ _The owner will add the practices to follow here as they are decided. Follow the
 - **Todos are per user:** `todos.user_id` (FK, cascade). Every `TodosService` method takes `userId` (from `@CurrentUser('id')`) and filters by it, so another user's todo id is a 404, never a 403/leak. New user-owned data must follow the same pattern.
 - `todos.user_id` is nullable only so existing rows could be adopted; a follow-up migration should make it NOT NULL once all rows have an owner.
 - **Seed:** `npm run seed` (idempotent) creates the dev users from `src/constants/seed.constants.ts` (`hello.tushar@gmail.com`, `hello.latika@gmail.com`; password in that file) and gives ownerless todos to the first one. Remove/change these before deploying anywhere public.
+- **Email reminders:** every todo needs a time (`POST` with `dueAt` needs `hasDueTime: true`; a repeating one needs `repeatTime`). Optional `reminderOption` = `15m` | `1h` | `morning` (09:00 on the due day, user's timezone), `null` = off. Reminders are their own module, `src/reminders/` (`RemindersModule`). Rules live in `src/reminders/scheduling/reminder-time.ts` (`computeRemindAt`, `isOptionAllowed`) and `reminder-rules.ts` (`reminderProblem`): `morning` needs the due time >= 09:30; a one-time todo's reminder moment must be in the future. `TodosService.assertReminderFits` (calls `reminderProblem`) rejects a bad option with 400 (only when the schedule/reminder fields are in the request, so renaming or completing an old todo always works). The frontend mirrors the rules in `fe-todo/src/features/reminders/available-options.ts`: keep them in sync.
+- **Reminder job:** `reminders/services/reminders.service.ts` (`@nestjs/schedule`, `ScheduleModule.forRoot()` in `AppModule`) runs every minute. `findDueReminders` (pure, `scheduling/due-reminders.ts`) picks reminders whose moment passed within `REMINDER_GRACE_MINUTES` (10; older = server was down, dropped). Exactly-once: a reminder is claimed by inserting into `todo_reminders` (unique `todo_id` + `occurrence_date`, `ON CONFLICT DO NOTHING`); only the inserter sends, and a failed send releases the claim so the next run retries within the grace period. Repeating todos use the same offset every repeat day and skip days in `todo_completions`. Content: `reminders/mail/reminder-emails.ts` (preview via `npm run mail:preview`).
+- **User timezone:** `users.timezone` (IANA, default `UTC`), set by `PATCH /users/me` `{ timezone }` (204; the frontend sends the browser's). Returned in `PublicUser` / `GET /auth/me`.
+- Legacy date-only todos (`has_due_time = false`) keep working but can't have a reminder until edited to have a time.

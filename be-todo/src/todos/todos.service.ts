@@ -1,7 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, In, Repository } from 'typeorm';
-import { TODO_MESSAGES } from '../constants/index.js';
+import { DEFAULT_TIMEZONE, TODO_MESSAGES } from '../constants/index.js';
+import { UsersService } from '../users/users.service.js';
+import {
+  reminderProblem,
+  type ReminderCandidate,
+} from '../reminders/scheduling/reminder-rules.js';
 import { TodoCompletion } from './entities/todo-completion.entity.js';
 import { Todo } from './entities/todo.entity.js';
 import type {
@@ -10,13 +19,11 @@ import type {
   UpdateTodoDto,
 } from './dto/todo.schema.js';
 
-/** A todo plus the days (`YYYY-MM-DD`) a repeating todo was completed on. */
 export type TodoResponse = Omit<Todo, 'repeatTime' | 'userId'> & {
   repeatTime: string | null;
   completedDates: string[];
 };
 
-/** One page of a user's todos, newest first. */
 export type TodoPage = {
   items: TodoResponse[];
   /** Matches across all pages (after search). */
@@ -26,10 +33,18 @@ export type TodoPage = {
   pageCount: number;
 };
 
+/** Updating any of these re-validates the reminder. */
+const SCHEDULE_FIELDS = [
+  'dueAt',
+  'hasDueTime',
+  'repeatDays',
+  'repeatTime',
+  'reminderOption',
+] as const;
+
 /** Escape `\`, `%` and `_` so user input is matched literally by `ILIKE`. */
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
-/** `HH:mm:ss` from Postgres -> `HH:mm`. */
 const toHourMinute = (time: string | null) => time?.slice(0, 5) ?? null;
 
 function toResponse(todo: Todo, completedDates: string[] = []): TodoResponse {
@@ -43,6 +58,7 @@ function toResponse(todo: Todo, completedDates: string[] = []): TodoResponse {
     repeatDays: todo.repeatDays,
     repeatTime: toHourMinute(todo.repeatTime),
     repeatStartDate: todo.repeatStartDate,
+    reminderOption: todo.reminderOption,
     createdAt: todo.createdAt,
     updatedAt: todo.updatedAt,
     completedDates,
@@ -55,9 +71,16 @@ export class TodosService {
     @InjectRepository(Todo) private readonly todos: Repository<Todo>,
     @InjectRepository(TodoCompletion)
     private readonly completions: Repository<TodoCompletion>,
+    private readonly users: UsersService,
   ) {}
 
   async create(userId: string, dto: CreateTodoDto): Promise<TodoResponse> {
+    await this.assertReminderFits(userId, {
+      dueAt: dto.dueAt ?? null,
+      repeatDays: dto.repeatDays ?? [],
+      repeatTime: dto.repeatTime ?? null,
+      reminderOption: dto.reminderOption ?? null,
+    });
     const todo = await this.todos.save(
       this.todos.create({
         userId,
@@ -68,6 +91,7 @@ export class TodosService {
         repeatDays: dto.repeatDays ?? [],
         repeatTime: dto.repeatTime ?? null,
         repeatStartDate: dto.repeatStartDate ?? null,
+        reminderOption: dto.reminderOption ?? null,
       }),
     );
     return toResponse(todo);
@@ -81,7 +105,6 @@ export class TodosService {
     return this.withCompletionsFor(todos);
   }
 
-  /** Search (title or description, case-insensitive) + pagination, newest first. */
   async findPage(
     userId: string,
     { search, page, limit }: ListTodosQuery,
@@ -119,7 +142,13 @@ export class TodosService {
     dto: UpdateTodoDto,
   ): Promise<TodoResponse> {
     const todo = await this.findEntity(userId, id);
-    const saved = await this.todos.save(Object.assign(todo, dto));
+    Object.assign(todo, dto);
+    // Only re-check the reminder when the schedule or the reminder itself
+    // changed, so renaming or completing an old todo always works.
+    if (SCHEDULE_FIELDS.some((field) => field in dto)) {
+      await this.assertReminderFits(userId, todo);
+    }
+    const saved = await this.todos.save(todo);
     return this.withCompletions(saved);
   }
 
@@ -128,7 +157,6 @@ export class TodosService {
     if (!affected) throw new NotFoundException(TODO_MESSAGES.notFound(id));
   }
 
-  /** Mark one day of a repeating todo done / not done (idempotent). */
   async setCompletion(
     userId: string,
     id: string,
@@ -147,6 +175,23 @@ export class TodosService {
     return this.withCompletions(todo);
   }
 
+  private async assertReminderFits(
+    userId: string,
+    todo: ReminderCandidate,
+  ): Promise<void> {
+    if (!todo.reminderOption) return;
+    const user = await this.users.findById(userId);
+    const problem = reminderProblem(
+      todo,
+      user?.timezone ?? DEFAULT_TIMEZONE,
+      new Date(),
+    );
+    if (problem === 'time-required')
+      throw new BadRequestException(TODO_MESSAGES.dueTimeRequired);
+    if (problem === 'not-allowed')
+      throw new BadRequestException(TODO_MESSAGES.reminderNotAllowed);
+  }
+
   /** Only finds todos owned by `userId`: other users' ids look like 404s. */
   private async findEntity(userId: string, id: string): Promise<Todo> {
     const todo = await this.todos.findOneBy({ id, userId });
@@ -154,7 +199,6 @@ export class TodosService {
     return todo;
   }
 
-  /** Loads completed days for the repeating todos in `todos` (one query for all). */
   private async withCompletionsFor(todos: Todo[]): Promise<TodoResponse[]> {
     const repeating = todos.filter((t) => t.repeatDays.length > 0);
     const rows = repeating.length

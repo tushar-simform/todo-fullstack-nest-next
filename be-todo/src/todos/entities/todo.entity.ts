@@ -5,7 +5,11 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { TODO_TITLE_MAX_LENGTH, TODOS_TABLE } from '../../constants/index.js';
+import {
+  TODO_TITLE_MAX_LENGTH,
+  TODOS_TABLE,
+  type ReminderOption,
+} from '../../constants/index.js';
 
 @Entity(TODOS_TABLE)
 export class Todo {
@@ -42,9 +46,16 @@ export class Todo {
   @Column({ name: 'repeat_time', type: 'time', nullable: true })
   repeatTime: string | null;
 
-  /** First day a repeating todo applies (`YYYY-MM-DD`). */
   @Column({ name: 'repeat_start_date', type: 'date', nullable: true })
   repeatStartDate: string | null;
+
+  @Column({
+    name: 'reminder_option',
+    type: 'varchar',
+    length: 16,
+    nullable: true,
+  })
+  reminderOption: ReminderOption | null;
 
   /** Owner. Every todo query is scoped to the signed-in user. */
   @Column({ name: 'user_id', type: 'uuid', nullable: true })
