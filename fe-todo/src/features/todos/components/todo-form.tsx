@@ -4,6 +4,8 @@ import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Field } from "@/components/ui/field";
+import { PickerField } from "@/components/ui/picker-field";
+import { TimePicker } from "@/components/ui/time-picker";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { TextArea, TextField } from "@/components/ui/text-field";
 import {
@@ -214,7 +216,7 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
             htmlFor={`${id}-date`}
             error={errors.date}
           >
-            <TextField
+            <PickerField
               id={`${id}-date`}
               type="date"
               value={date}
@@ -230,15 +232,14 @@ export function TodoForm({ todo, onSubmit, onCancel }: TodoFormProps) {
             htmlFor={`${id}-time`}
             error={errors.time}
           >
-            <TextField
+            <TimePicker
               id={`${id}-time`}
-              type="time"
               value={time}
-              onChange={(e) => {
-                setTime(e.target.value);
+              onChange={(next) => {
+                setTime(next);
                 setErrors((current) => ({ ...current, time: undefined }));
               }}
-              aria-invalid={Boolean(errors.time)}
+              invalid={Boolean(errors.time)}
             />
           </Field>
         </div>
